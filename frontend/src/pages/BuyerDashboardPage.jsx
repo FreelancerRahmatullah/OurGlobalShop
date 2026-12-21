@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import BuyerSidebar from "../components/buyer/BuyerSidebar";
 import BuyerOrderList from "../components/buyer/BuyerOrderList";
+import BuyerBillingTab from "../components/buyer/BuyerBillingTab";
 import BuyerProfileTab from "../components/buyer/BuyerProfileTab";
 import BuyerSecurityTab from "../components/buyer/BuyerSecurityTab";
 import BuyerPaymentTab from "../components/buyer/BuyerPaymentTab";
+import BuyerReferralCard from "../components/buyer/BuyerReferralCard";
 import UserAvatar from "../components/common/UserAvatar";
+import { useStore } from "../context/StoreContext";
 
-// ১০০% রিয়েল ও প্রফেশনাল কাস্টমার ড্যাশবোর্ড পেজ
+// ল্যাপটপ ও ডেস্কটপের জন্য ১০০% ফিট ও কম্প্যাক্ট কাস্টমার ড্যাশবোর্ড
 export default function BuyerDashboardPage({
   user,
   orders,
@@ -15,125 +18,98 @@ export default function BuyerDashboardPage({
   onUserUpdated,
 }) {
   const [activeTab, setActiveTab] = useState("orders");
-  const [preferredPay, setPreferredPay] = useState("Paddle Global Checkout");
+  const { formatPrice } = useStore();
 
   const deliveredCount = orders.filter((o) => o.status === "Delivered").length;
-  const totalSpent = orders.reduce(
-    (sum, o) => sum + (Number(o.amount) || 0),
-    0,
-  );
+  const totalSpent = orders.reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
+  const walletBalance = Number(user?.walletBalance || 0);
+
+  const tabTitles = {
+    orders: "Order History",
+    billing: "Billing & Invoices",
+    referral: "Refer & Earn",
+    profile: "Profile Information",
+    payments: "Payment Methods",
+    security: "Settings & Security",
+  };
 
   return (
-    <section className="max-w-7xl mx-auto px-4 my-6 animate-fade-up">
-      {/* Breadcrumb Navigation */}
-      <div className="flex flex-wrap justify-between items-center gap-2 mb-5 text-xs">
-        <div className="flex items-center gap-2 text-gray-500">
-          <button
-            onClick={onBackToShop}
-            className="hover:text-indigo-600 font-semibold cursor-pointer"
-          >
+    <section className="max-w-7xl mx-auto px-3 sm:px-4 my-4 animate-fade-up">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-3 text-xs">
+        <div className="flex items-center gap-1.5 text-gray-500">
+          <button onClick={onBackToShop} className="hover:text-indigo-600 font-semibold cursor-pointer">
             Home
           </button>
           <span>/</span>
           <span>Account</span>
           <span>/</span>
-          <span className="text-gray-900 font-bold capitalize">
-            {activeTab === "orders" ? "Order History" : activeTab}
-          </span>
+          <span className="text-gray-900 font-bold">{tabTitles[activeTab] || activeTab}</span>
         </div>
 
         <button
           onClick={onBackToShop}
-          className="bg-darazOrange hover:bg-orange-600 text-white font-bold px-4 py-2 rounded-lg shadow-xs cursor-pointer"
+          className="bg-darazOrange hover:bg-orange-600 text-white font-bold px-3.5 py-1.5 rounded-lg text-[11px] shadow-xs cursor-pointer"
         >
           + Browse More Accounts
         </button>
       </div>
 
-      {/* ২-কলাম ড্যাশবোর্ড লেআউট */}
-      <div className="flex flex-col lg:flex-row gap-6">
-        <BuyerSidebar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          onLogout={onLogout}
-        />
+      <div className="flex flex-col lg:flex-row gap-4 items-start">
+        <div className="w-full lg:w-56 lg:sticky lg:top-24 shrink-0">
+          <BuyerSidebar activeTab={activeTab} setActiveTab={setActiveTab} onLogout={onLogout} />
+        </div>
 
-        <div className="flex-1 space-y-6 min-w-0">
-          {/* Top Profile Summary + Quick Metrics */}
-          <div className="bg-white rounded-xl border border-gray-200 shadow-xs p-5 sm:p-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-indigo-600 text-white font-black text-xl flex items-center justify-center shadow-sm shrink-0">
-                  <UserAvatar user={user} sizeClass="w-14 h-14" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-extrabold text-gray-900">
-                    {user.name}
-                  </h2>
-                  <p className="text-xs text-gray-500">
-                    {user.email} • {user.country || "Global Buyer"}
-                  </p>
-                </div>
+        <div className="flex-1 space-y-3.5 min-w-0 w-full">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-xs p-3.5 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0">
+                <UserAvatar user={user} sizeClass="w-10 h-10" />
               </div>
-
-              <div className="flex flex-col items-start sm:items-end gap-1.5">
-                <button
-                  onClick={() => setActiveTab("profile")}
-                  className="border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer"
-                >
-                  Edit Profile
-                </button>
-                <span className="bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
-                  ★ Verified Global Member
-                </span>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-sm sm:text-base font-extrabold text-gray-900 leading-none">{user.name}</h2>
+                  <span className="bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    ★ Verified Member
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-500 mt-1">
+                  {user.email} • {user.country || "Global Buyer"}
+                </p>
               </div>
             </div>
 
-            {/* 3 Quick Buyer Stats */}
-            <div className="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-gray-100 text-center sm:text-left">
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <span className="text-[11px] text-gray-400 block">
-                  Total Orders
-                </span>
-                <strong className="text-base font-black text-gray-900">
-                  {orders.length}
-                </strong>
+            <div className="grid grid-cols-4 gap-2 w-full xl:w-auto text-center">
+              <div className="bg-gray-50 border border-gray-100 px-2.5 py-1.5 rounded-lg">
+                <span className="text-[10px] text-gray-400 block">Orders</span>
+                <strong className="text-xs sm:text-sm font-black text-gray-900">{orders.length}</strong>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <span className="text-[11px] text-gray-400 block">
-                  Delivered Accounts
-                </span>
-                <strong className="text-base font-black text-emerald-600">
-                  {deliveredCount}
-                </strong>
+              <div className="bg-gray-50 border border-gray-100 px-2.5 py-1.5 rounded-lg">
+                <span className="text-[10px] text-gray-400 block">Delivered</span>
+                <strong className="text-xs sm:text-sm font-black text-emerald-600">{deliveredCount}</strong>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <span className="text-[11px] text-gray-400 block">
-                  Total Spent
-                </span>
-                <strong className="text-base font-black text-indigo-600">
-                  ${totalSpent.toFixed(2)}
-                </strong>
+              <div className="bg-gray-50 border border-gray-100 px-2.5 py-1.5 rounded-lg">
+                <span className="text-[10px] text-gray-400 block">Spent</span>
+                <strong className="text-xs sm:text-sm font-black text-indigo-600">{formatPrice(totalSpent)}</strong>
+              </div>
+              <div
+                onClick={() => setActiveTab("referral")}
+                title="Click to view Refer & Earn Wallet"
+                className="bg-emerald-50/70 border border-emerald-200 px-2.5 py-1.5 rounded-lg cursor-pointer hover:bg-emerald-100/70 transition-colors"
+              >
+                <span className="text-[10px] text-emerald-700 font-bold block">Wallet</span>
+                <strong className="text-xs sm:text-sm font-black text-emerald-700">{formatPrice(walletBalance)}</strong>
               </div>
             </div>
           </div>
 
-          {/* ডায়নামিক ট্যাব ভিউ */}
-          {activeTab === "orders" && <BuyerOrderList orders={orders} />}
-          {activeTab === "profile" && (
-            <BuyerProfileTab user={user} onUserUpdated={onUserUpdated} />
-          )}
-          {activeTab === "security" && (
-            <BuyerSecurityTab user={user} onUserUpdated={onUserUpdated} />
-          )}
-
-          {activeTab === "payments" && (
-            <BuyerPaymentTab
-              user={user}
-              orders={orders}
-              onUserUpdated={onUserUpdated}
-            />
-          )}
+          <div key={activeTab} className="animate-fade-up">
+            {activeTab === "orders" && <BuyerOrderList orders={orders} />}
+            {activeTab === "billing" && <BuyerBillingTab user={user} orders={orders} />}
+            {activeTab === "referral" && <BuyerReferralCard user={user} />}
+            {activeTab === "profile" && <BuyerProfileTab user={user} onUserUpdated={onUserUpdated} />}
+            {activeTab === "payments" && <BuyerPaymentTab user={user} onUserUpdated={onUserUpdated} />}
+            {activeTab === "security" && <BuyerSecurityTab user={user} onUserUpdated={onUserUpdated} />}
+          </div>
         </div>
       </div>
     </section>

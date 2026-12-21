@@ -9,6 +9,7 @@ import AboutPage from '../../pages/AboutPage';
 import ContactPage from '../../pages/ContactPage';
 import LegalPolicyPage from '../../pages/LegalPolicyPage';
 import TrackOrderPage from '../../pages/TrackOrderPage';
+import GuidesPage from '../../pages/GuidesPage';
 import CheckoutModal from '../checkout/CheckoutModal';
 import CartDrawer from '../checkout/CartDrawer';
 import AuthModal from '../AuthModal';
@@ -17,7 +18,7 @@ import SocialProofPopup from '../common/SocialProofPopup';
 import { useStore } from '../../context/StoreContext';
 import { scrollToSection } from '../../utils/scrollToSection';
 
-// পুরো অ্যাপের মেইন লেআউট (প্রফেশনাল নোটিফিকেশন ব্যানার ও সিকিউর অ্যাক্সেস কন্ট্রোলসহ)
+// GuidesPage রাউট ও সিকিউর অ্যাক্সেস কন্ট্রোলসহ MainLayout
 export default function MainLayout() {
   const store = useStore();
   const legalPages = ['privacy', 'terms', 'refund'];
@@ -104,6 +105,7 @@ export default function MainLayout() {
         {store.viewMode === 'about' && <AboutPage onBack={() => store.navigateTo('store')} />}
         {store.viewMode === 'contact' && <ContactPage onBack={() => store.navigateTo('store')} />}
         {store.viewMode === 'track' && <TrackOrderPage onBack={() => store.navigateTo('store')} />}
+        {store.viewMode === 'guides' && <GuidesPage onBack={() => store.navigateTo('store')} />}
 
         {legalPages.includes(store.viewMode) && (
           <LegalPolicyPage pageType={store.viewMode} onBack={() => store.navigateTo('store')} />
@@ -120,7 +122,6 @@ export default function MainLayout() {
         }}
       />
 
-      {/* গ্লোবাল প্রফেশনাল নোটিফিকেশন ব্যানার ও লাইভ সোশ্যাল প্রুফ */}
       <NotificationBanner notice={store.notice} onClose={() => store.setNotice(null)} />
       <SocialProofPopup isAdminView={store.viewMode === 'admin'} />
 

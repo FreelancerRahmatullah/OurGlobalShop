@@ -14,7 +14,7 @@ export function openStyledInvoice(ord, user) {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Invoice_${ord.orderId}_OurGlobalService</title>
+      <title>Invoice_${ord.orderId}_OurGlobalShop</title>
       <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         body { background: #f3f4f6; padding: 30px; color: #1f2937; }
@@ -52,8 +52,8 @@ export function openStyledInvoice(ord, user) {
           <div class="brand">
             <div class="logo-badge">OGS</div>
             <div>
-              <h1>OurGlobalService</h1>
-              <span>Official Marketplace • ourglobalservice.com</span>
+              <h1>OurGlobalShop</h1>
+              <span>Official Marketplace • ourglobalshop.com</span>
             </div>
           </div>
           <div class="inv-title">
@@ -101,8 +101,8 @@ export function openStyledInvoice(ord, user) {
         </div>
 
         <div class="footer">
-          <span>Thank you for choosing <strong>OurGlobalService</strong>!</span>
-          <span>Support: support@ourglobalservice.com</span>
+          <span>Thank you for choosing <strong>OurGlobalShop</strong>!</span>
+          <span>Support: support@ourglobalshop.com</span>
         </div>
       </div>
       <script>window.onload = () => setTimeout(() => window.print(), 300);</script>
@@ -111,3 +111,4 @@ export function openStyledInvoice(ord, user) {
   `);
   win.document.close();
 }
+

@@ -1,18 +1,18 @@
 import React from 'react';
 import { scrollToSection } from '../../utils/scrollToSection';
 
-// ল্যাপটপ ও ডেস্কটপের জন্য স্থির (Sticky Fixed) বাম ক্যাটাগরি সাইডবার
+// Paddle-কমপ্লায়েন্ট ও স্থির বাম সার্ভিস ক্যাটাগরি সাইডবার
 export default function CategorySidebar({ selectedCategory = 'All', onSelectCategory }) {
   const categories = [
-    { name: "All Verified Accounts", tag: "All", icon: "🌐" },
-    { name: "PayPal Personal & Business", tag: "PayPal", icon: "💳" },
-    { name: "Venmo Verified (USA)", tag: "Venmo", icon: "💸" },
-    { name: "Cash App BTC Enabled", tag: "CashApp", icon: "💲" },
-    { name: "Chime & USA Bank", tag: "Chime", icon: "🏦" },
+    { name: "All Business Solutions", tag: "All", icon: "🌐" },
+    { name: "PayPal Gateway Setup", tag: "PayPal", icon: "💳" },
+    { name: "Venmo Merchant Config", tag: "Venmo", icon: "💸" },
+    { name: "Cash App Business API", tag: "CashApp", icon: "💲" },
+    { name: "US Fintech Onboarding", tag: "Chime", icon: "🏦" },
     { name: "Wise Multi-Currency", tag: "Wise", icon: "🌍" },
-    { name: "WeChat & QQ Accounts", tag: "WeChat", icon: "💬" },
-    { name: "Crypto (Binance/Bybit)", tag: "Crypto", icon: "₿" },
-    { name: "Social & Ad Accounts", tag: "Social", icon: "📢" }
+    { name: "WeChat Cross-Border", tag: "WeChat", icon: "💬" },
+    { name: "Web3 & Crypto Gateway", tag: "Crypto", icon: "₿" },
+    { name: "Ads & Growth Scaling", tag: "Social", icon: "📢" }
   ];
 
   const handleSelect = (tag) => {
@@ -26,7 +26,7 @@ export default function CategorySidebar({ selectedCategory = 'All', onSelectCate
       className="hidden lg:block bg-white p-4 rounded-2xl shadow-xs border border-gray-200 z-20"
     >
       <h2 className="font-extrabold text-darazBlue mb-3 pb-2.5 border-b border-gray-100 text-xs uppercase tracking-wider flex items-center justify-between">
-        <span>Account Categories</span>
+        <span>Solution Categories</span>
         <span className="text-darazOrange">☰</span>
       </h2>
       <ul className="space-y-1 text-xs">

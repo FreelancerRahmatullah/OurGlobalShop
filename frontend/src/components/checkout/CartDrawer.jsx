@@ -1,7 +1,10 @@
 import React from 'react';
+import { useStore } from '../../context/StoreContext';
 
-// কার্টের ভেতর (− 1 +) পরিমাণ বাড়ানো-কমানোর বাটনসহ প্রফেশনাল কার্ট ড্রয়ার
+// মাল্টি-কারেন্সি formatPrice ও Paddle-কমপ্লায়েন্ট টেক্সটসহ প্রফেশনাল কার্ট ড্রয়ার
 export default function CartDrawer({ isOpen, cartItems, onClose, onUpdateQty, onRemoveItem, onCheckoutCart }) {
+  const { formatPrice } = useStore();
+
   if (!isOpen) return null;
 
   const totalCount = cartItems.reduce((sum, item) => sum + (item.qty || 1), 0);
@@ -31,7 +34,7 @@ export default function CartDrawer({ isOpen, cartItems, onClose, onUpdateQty, on
               <div className="text-center py-10 space-y-1.5">
                 <div className="text-3xl">🛍️</div>
                 <p className="font-bold text-gray-800 text-xs">Your cart is empty</p>
-                <p className="text-[11px] text-gray-400">Add verified accounts to checkout quickly.</p>
+                <p className="text-[11px] text-gray-400">Add digital setup packages to checkout quickly.</p>
               </div>
             ) : (
               cartItems.map((item, idx) => {
@@ -41,7 +44,7 @@ export default function CartDrawer({ isOpen, cartItems, onClose, onUpdateQty, on
                     <div className="min-w-0 flex-1">
                       <h4 className="font-bold text-gray-900 truncate text-xs">{item.title}</h4>
                       <span className="text-xs font-black text-darazOrange">
-                        ${Number(item.price) * qty} USD
+                        {formatPrice(Number(item.price) * qty)}
                       </span>
                     </div>
 
@@ -70,7 +73,7 @@ export default function CartDrawer({ isOpen, cartItems, onClose, onUpdateQty, on
             <div className="p-4 border-t border-gray-200 bg-gray-50 space-y-2.5 shrink-0">
               <div className="flex justify-between items-center text-xs font-bold text-gray-600">
                 <span>Subtotal ({totalCount} items)</span>
-                <span className="text-base font-black text-gray-900">${totalAmount} USD</span>
+                <span className="text-base font-black text-gray-900">{formatPrice(totalAmount)}</span>
               </div>
               <button
                 onClick={() => {
@@ -80,12 +83,12 @@ export default function CartDrawer({ isOpen, cartItems, onClose, onUpdateQty, on
                     category: 'Bundle',
                     title: cartItems.map((i) => `${i.title} (x${i.qty || 1})`).join(' + '),
                     price: totalAmount,
-                    warranty: '14-Day Full Replacement Guarantee'
+                    warranty: '14-Day Money-Back Guarantee'
                   });
                 }}
                 className="btn-shine w-full bg-darazOrange hover:bg-orange-600 text-white font-extrabold py-2.5 rounded-xl shadow-sm cursor-pointer text-xs"
               >
-                Checkout Now (${totalAmount}) ➔
+                Checkout Now ({formatPrice(totalAmount)}) ➔
               </button>
             </div>
           )}

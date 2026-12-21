@@ -1,12 +1,19 @@
 import React from 'react';
 import { StoreProvider } from './context/StoreContext';
 import MainLayout from './components/layout/MainLayout';
+import CookieBanner from './components/common/CookieBanner';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import BackToTop from './components/common/BackToTop';
 
-// একদম পরিষ্কার App.jsx — কোনো ডিজাইন বা প্রপস ছাড়াই শুধু মূল কাঠামো
+// ErrorBoundary, BackToTop ও CookieBanner সহ ক্লিন App.jsx
 export default function App() {
   return (
-    <StoreProvider>
-      <MainLayout />
-    </StoreProvider>
+    <ErrorBoundary>
+      <StoreProvider>
+        <MainLayout />
+        <BackToTop />
+        <CookieBanner />
+      </StoreProvider>
+    </ErrorBoundary>
   );
 }

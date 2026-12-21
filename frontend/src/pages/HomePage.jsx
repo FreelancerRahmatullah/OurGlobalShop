@@ -19,7 +19,8 @@ export default function HomePage() {
     wishlist,
     toggleWishlist,
     user,
-    setAuthOpen
+    setAuthOpen,
+    notify
   } = useStore();
 
   return (
@@ -46,7 +47,6 @@ export default function HomePage() {
               }
               addToCart(prod);
             }}
-
             onSelectProduct={(prod) => {
               setActiveProduct(prod);
               navigateTo('details');

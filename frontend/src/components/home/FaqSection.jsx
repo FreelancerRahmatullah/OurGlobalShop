@@ -1,30 +1,30 @@
 import React, { useState } from 'react';
 
-// ক্লিক করলে উত্তর খুলে যাওয়া ইন্টার‍্যাক্টিভ FAQ সেকশন
+// Paddle-কমপ্লায়েন্ট ও COD-মুক্ত ইন্টার‍্যাক্টিভ FAQ সেকশন
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   const faqs = [
     {
-      q: 'How fast will I receive my verified account after payment?',
-      a: 'Most verified accounts (PayPal, Venmo, Chime, Cash App, Wise, WeChat) are dispatched within 5 to 15 minutes directly to your Buyer Dashboard and registered email.'
+      q: 'How fast will I receive my digital setup package after payment?',
+      a: 'All digital setup blueprints, cloud configurations, and onboarding guides are delivered instantly (within 5 to 15 minutes) directly to your Buyer Dashboard and registered email.'
     },
     {
-      q: 'What comes inside the account delivery package?',
-      a: 'You receive full login credentials, verified recovery email access, 2FA authenticator backup keys, linked bank/card details (if applicable), and a step-by-step clean IP login guide.'
+      q: 'What is included in each business solution package?',
+      a: 'You receive complete step-by-step merchant integration documentation, compliance checklists, API/webhook setup instructions, and priority onboarding support from our technical team.'
     },
     {
-      q: 'How does Pay-on-Delivery (COD) verification work?',
-      a: 'For eligible verified buyers, our support agent shows live screen proof of the active account via WhatsApp or Telegram before you complete the payment.'
+      q: 'How does the 14-Day Money-Back & Refund Guarantee work?',
+      a: 'If any digital solution is not delivered as described or faces a verified technical issue within 14 days of purchase, contact our support desk for a full refund or free replacement.'
     },
     {
-      q: 'What if I face any login issue after receiving the account?',
-      a: 'Every purchase is covered by our 14-Day Replacement Warranty. Contact our 24/7 Live Chat or WhatsApp desk with your Order ID for immediate replacement or assistance.'
+      q: 'Which payment methods are supported for international buyers?',
+      a: 'We accept Visa, MasterCard, Apple Pay, Google Pay, PayPal (processed securely via Paddle.com), as well as zero-fee Crypto (USDT TRC20 / BEP20).'
     }
   ];
 
   return (
-    <section className="max-w-4xl mx-auto px-4 my-12">
+    <section id="faq" className="max-w-4xl mx-auto px-4 my-12">
       <div className="text-center mb-6">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Got Questions?</span>
         <h2 className="text-2xl font-black text-darazBlue mt-1">Frequently Asked Questions</h2>

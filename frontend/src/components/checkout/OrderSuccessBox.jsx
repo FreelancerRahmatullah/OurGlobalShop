@@ -1,11 +1,21 @@
 import React from 'react';
 import { useContactLinks } from '../../hooks/useContactLinks';
+import { useStore } from '../../context/StoreContext';
 
-// অর্ডার সফল হওয়ার পর কনফার্মেশন বক্স (সরাসরি আপনার ডায়নামিক WhatsApp-এ কানেক্টেড)
-export default function OrderSuccessBox({ order, onClose }) {
+// ১০০% ক্র্যাশ-প্রুফ অর্ডার কনফার্মেশন বক্স
+export default function OrderSuccessBox({ order, orderDetails, onClose }) {
   const { getWhatsAppUrl } = useContactLinks();
+  const { formatPrice } = useStore();
 
-  const orderMessage = `Hello OGS! I just placed Order ${order.orderId} for ${order.productTitle} ($${Number(order.amount).toFixed(2)} USD).`;
+  const activeOrder = order || orderDetails;
+  if (!activeOrder) return null;
+
+  const orderId = activeOrder.orderId || 'OGS-PENDING';
+  const productTitle = activeOrder.productTitle || 'Verified Digital Service';
+  const amount = Number(activeOrder.amount || 0);
+  const paymentStatus = activeOrder.paymentStatus || 'Confirmed';
+
+  const orderMessage = `Hello OGS! I just placed Order ${orderId} for ${productTitle} ($${amount.toFixed(2)} USD).`;
 
   return (
     <div className="text-center py-4 space-y-4 text-xs animate-fade-up">
@@ -23,19 +33,19 @@ export default function OrderSuccessBox({ order, onClose }) {
       <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-left space-y-2">
         <div className="flex justify-between">
           <span className="text-gray-500">Order ID:</span>
-          <strong className="font-mono text-indigo-600 font-extrabold">{order.orderId}</strong>
+          <strong className="font-mono text-indigo-600 font-extrabold">{orderId}</strong>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-500">Service:</span>
-          <strong className="text-gray-900 truncate max-w-[200px]">{order.productTitle}</strong>
+          <strong className="text-gray-900 truncate max-w-[200px]">{productTitle}</strong>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-500">Total Paid:</span>
-          <strong className="text-darazOrange font-black">${Number(order.amount).toFixed(2)} USD</strong>
+          <strong className="text-darazOrange font-black">{formatPrice(amount)}</strong>
         </div>
         <div className="flex justify-between">
           <span className="text-gray-500">Payment Status:</span>
-          <strong className="text-emerald-600">{order.paymentStatus}</strong>
+          <strong className="text-emerald-600">{paymentStatus}</strong>
         </div>
       </div>
 

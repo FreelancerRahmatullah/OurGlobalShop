@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import ProductCard from './ProductCard';
 
-// Price Sort ড্রপডাউন এবং Saved Wishlist (❤️) ফিল্টার বারসহ প্রোডাক্ট গ্রিড
+// Paddle-কমপ্লায়েন্ট হেডার, Price Sort এবং Saved Wishlist ফিল্টার বারসহ গ্রিড
 export default function ProductGrid({
   products = [],
   selectedCategory = 'All',
@@ -14,7 +14,6 @@ export default function ProductGrid({
   const [sortBy, setSortBy] = useState('default');
   const [onlyWishlist, setOnlyWishlist] = useState(false);
 
-  // ১. ক্যাটাগরি এবং Wishlist ফিল্টার
   let filtered = products.filter((item) => {
     if (onlyWishlist && !wishlist.includes(item.id)) return false;
     if (selectedCategory === 'All') return true;
@@ -24,7 +23,6 @@ export default function ProductGrid({
     );
   });
 
-  // ২. দাম ও রেটিং অনুযায়ী সর্টিং
   if (sortBy === 'price-asc') {
     filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
   } else if (sortBy === 'price-desc') {
@@ -41,11 +39,11 @@ export default function ProductGrid({
       <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-2xs mb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
           <h2 className="text-lg sm:text-xl font-black text-darazBlue flex items-center gap-2">
-            ⚡ Featured Verified Accounts
-            <span className="text-[10px] bg-darazOrange text-white px-2 py-0.5 rounded uppercase">In Stock</span>
+            ⚡ Featured Business Solutions
+            <span className="text-[10px] bg-darazOrange text-white px-2 py-0.5 rounded uppercase">Available</span>
           </h2>
           <span className="text-[11px] text-gray-400 font-medium">
-            Showing {visible.length} of {filtered.length} verified services
+            Showing {visible.length} of {filtered.length} verified digital packages
           </span>
         </div>
 
@@ -67,6 +65,7 @@ export default function ProductGrid({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort services"
             className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 font-bold text-gray-700 focus:outline-none focus:border-indigo-500 cursor-pointer"
           >
             <option value="default">Sort: Featured</option>
@@ -81,7 +80,7 @@ export default function ProductGrid({
       {filtered.length === 0 ? (
         <div className="bg-white rounded-xl p-10 text-center border border-gray-200">
           <p className="text-sm font-bold text-gray-700">
-            {onlyWishlist ? 'Your wishlist is empty. Click ❤️ on any card to save it!' : `No accounts found for "${selectedCategory}".`}
+            {onlyWishlist ? 'Your wishlist is empty. Click ❤️ on any card to save it!' : `No solutions found for "${selectedCategory}".`}
           </p>
         </div>
       ) : (
@@ -107,7 +106,7 @@ export default function ProductGrid({
                 onClick={() => setShowAll(!showAll)}
                 className="btn-shine bg-darazOrange hover:bg-orange-600 text-white font-extrabold text-xs sm:text-sm px-8 py-3.5 rounded-full shadow-lg cursor-pointer"
               >
-                {showAll ? '↑ Show Less Accounts' : `View All Products (+${filtered.length - 6} More) ➔`}
+                {showAll ? '↑ Show Less Solutions' : `View All Solutions (+${filtered.length - 6} More) ➔`}
               </button>
             </div>
           )}

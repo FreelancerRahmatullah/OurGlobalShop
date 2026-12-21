@@ -1,79 +1,89 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
-// অ্যাডমিনের আপলোড করা ৪টি প্রিভিউ ছবি (Main, KYC, Bank/Card, Security) দেখানোর গ্যালারি
-export default function ProductGallery({ product }) {
-  const [activeSlide, setActiveSlide] = useState(0);
-
-  // প্রোডাক্ট পরিবর্তন হলে প্রথম স্লাইডে ফিরে যাবে
-  useEffect(() => {
-    setActiveSlide(0);
-  }, [product?.id]);
-
-  const discountPct = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
-  const uploadedImages = product.images || [];
-
-  const slides = [
-    { label: 'Account Badge', sub: 'Preview 01', headline: product.badgeText || product.category.toUpperCase(), img: uploadedImages[0] },
-    { label: 'KYC Proof', sub: 'Preview 02', headline: 'ID & PHONE VERIFIED', img: uploadedImages[1] },
-    { label: 'Bank / Card', sub: 'Preview 03', headline: 'BANK & VCC LINKED', img: uploadedImages[2] },
-    { label: 'Security Pack', sub: 'Preview 04', headline: '2FA + CLEAN IP', img: uploadedImages[3] }
-  ];
-
-  const currentSlide = slides[activeSlide] || slides[0];
+export default function ProductDetailsTabs({ product }) {
+  const [activeTab, setActiveTab] = useState('description');
+  if (!product) return null;
 
   return (
-    <div className="space-y-3">
-      {/* উপরের বড় প্রিভিউ বক্স */}
-      {currentSlide.img ? (
-        <div className="relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-gray-200 bg-gray-100 shadow-inner">
-          <img src={currentSlide.img} alt={currentSlide.label} className="w-full h-full object-cover" />
-          <span className="absolute top-4 left-4 bg-black/65 text-white text-xs font-bold px-3 py-1 rounded-md">
-            {currentSlide.label}
-          </span>
-          <span className="absolute top-4 right-4 bg-darazOrange text-white text-xs font-extrabold px-3 py-1 rounded-md shadow">
-            -{discountPct}% OFF
-          </span>
-        </div>
-      ) : (
-        <div className={`${product.badgeColor || 'bg-darazBlue'} rounded-2xl p-6 sm:p-8 text-white h-72 sm:h-80 flex flex-col justify-between relative overflow-hidden shadow-inner`}>
-          <div className="flex justify-between items-center z-10">
-            <span className="bg-black/25 backdrop-blur-xs text-xs font-bold px-3 py-1 rounded-md">
-              {currentSlide.label}
-            </span>
-            <span className="bg-darazOrange text-white text-xs font-extrabold px-3 py-1 rounded-md shadow">
-              -{discountPct}% OFF
-            </span>
-          </div>
-
-          <div className="my-auto z-10">
-            <div className="text-3xl sm:text-4xl font-black tracking-wider">{currentSlide.headline}</div>
-            <p className="text-xs text-white/80 mt-2">Verified by OurGlobalService Quality Assurance Team</p>
-          </div>
-
-          <div className="text-xs text-white/90 font-semibold z-10">
-            ✓ Full Email Access & Safe Login Guide Included
-          </div>
-        </div>
-      )}
-
-      {/* নিচের ৪টি ক্লিকযোগ্য থাম্বনেইল কার্ড */}
-      <div className="grid grid-cols-4 gap-2.5">
-        {slides.map((s, idx) => (
+    <div className="bg-white rounded-2xl border border-gray-200 shadow-xs mt-6 overflow-hidden">
+      <div className="flex border-b border-gray-200 bg-gray-50/70 px-4 sm:px-6 overflow-x-auto">
+        {[
+          { id: 'description', label: '📋 Description & Included Items' },
+          { id: 'specs', label: '⚙️ Technical Specifications' },
+          { id: 'reviews', label: `⭐ Verified Reviews (${product.reviews || 35})` },
+        ].map((tab) => (
           <button
-            key={idx}
+            key={tab.id}
             type="button"
-            onClick={() => setActiveSlide(idx)}
-            className={`p-2 rounded-xl border text-center transition-all cursor-pointer overflow-hidden ${
-              activeSlide === idx ? 'border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600' : 'border-gray-200 bg-gray-50 hover:bg-gray-100'
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-4 py-3 text-xs font-extrabold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+              activeTab === tab.id ? 'border-indigo-600 text-indigo-600 bg-white' : 'border-transparent text-gray-500 hover:text-gray-800'
             }`}
           >
-            {s.img ? (
-              <img src={s.img} alt={s.label} className="w-full h-10 object-cover rounded-md mb-1" />
-            ) : null}
-            <div className="text-[11px] font-extrabold text-gray-800 truncate">{s.label}</div>
-            <div className="text-[9px] text-gray-400">{s.sub}</div>
+            {tab.label}
           </button>
         ))}
+      </div>
+
+      <div className="p-5 sm:p-6 text-xs text-gray-600 leading-relaxed">
+        {activeTab === 'description' && (
+          <div className="space-y-4">
+            <p className="text-gray-700 font-medium text-xs sm:text-sm">
+              {product.description ||
+                'Complete cross-border merchant integration package, compliance checklist, and cloud setup blueprint prepared by the OurGlobalShop Technical Team.'}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70">
+                <h4 className="font-extrabold text-emerald-900 mb-1.5">✓ What You Receive:</h4>
+                <ul className="space-y-1 text-emerald-800">
+                  <li>• Step-by-Step Merchant Gateway Setup Blueprint</li>
+                  <li>• API, Webhook & Multi-Currency Configuration Docs</li>
+                  <li>• Official KYB / Compliance Readiness Checklist</li>
+                  <li>• 1-on-1 Live Technical Onboarding Assistance</li>
+                </ul>
+              </div>
+              <div className="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200/70">
+                <h4 className="font-extrabold text-indigo-900 mb-1.5">🛡️ OurGlobalShop Guarantee:</h4>
+                <ul className="space-y-1 text-indigo-800">
+                  <li>• {product.warranty || '14-Day Money-Back Guarantee'}</li>
+                  <li>• {product.delivery || 'Instant Digital Blueprint & Setup Support'}</li>
+                  <li>• 24/7 Live Chat, WhatsApp & Email Support</li>
+                  <li>• Updated for 2026 International Compliance</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'specs' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            {[
+              { label: 'Solution Category', value: product.category },
+              { label: 'Package Type', value: 'Digital Setup Blueprint & Consulting' },
+              { label: 'Delivery Method', value: product.delivery || 'Dashboard + Email Instant Access' },
+              { label: 'Buyer Protection', value: product.warranty || '14-Day Money-Back Guarantee' },
+              { label: 'Supported Regions', value: 'USA, UK, EU, Canada & Global' },
+              { label: 'Quality Assurance', value: 'Verified by OurGlobalShop QA Team' },
+            ].map((row, idx) => (
+              <div key={idx} className="flex justify-between p-3 rounded-lg bg-gray-50 border border-gray-200/80">
+                <span className="text-gray-500 font-semibold">{row.label}:</span>
+                <span className="font-extrabold text-gray-900">{row.value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === 'reviews' && (
+          <div className="space-y-2.5 text-xs">
+            <div className="flex items-center justify-between bg-amber-50/70 border border-amber-200 p-3.5 rounded-xl">
+              <div>
+                <span className="font-extrabold text-gray-900 text-sm">★ {product.rating || '4.9'} / 5.0 Overall Score</span>
+                <p className="text-gray-600 mt-0.5">Based on {product.reviews || 35} verified purchases on OurGlobalShop</p>
+              </div>
+              <span className="bg-emerald-600 text-white font-bold px-3 py-1 rounded-full text-[11px]">✓ Verified Orders</span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

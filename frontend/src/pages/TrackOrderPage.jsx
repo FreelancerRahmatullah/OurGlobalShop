@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { api } from '../api';
 import CredentialSerialBox from '../components/buyer/CredentialSerialBox';
+import { openStyledInvoice } from '../utils/printInvoice';
+import { useStore } from '../context/StoreContext';
 
-// লগইন ছাড়াই Order ID এবং Delivery Email দিয়ে অর্ডার ট্র্যাক করার পাবলিক পেজ
+// Official PDF Invoice ডাউনলোড ও মাল্টি-কারেন্সিসহ পাবলিক Order Tracking পেজ
 export default function TrackOrderPage({ onBack }) {
+  const { formatPrice } = useStore();
   const [orderId, setOrderId] = useState('');
   const [email, setEmail] = useState('');
   const [orderData, setOrderData] = useState(null);
@@ -47,7 +50,6 @@ export default function TrackOrderPage({ onBack }) {
           </button>
         </div>
 
-        {/* ট্র্যাকিং সার্চ ফর্ম */}
         <form onSubmit={handleTrack} className="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
           <div className="sm:col-span-5">
             <label className="block font-bold text-gray-700 mb-1">Order ID *</label>
@@ -88,29 +90,37 @@ export default function TrackOrderPage({ onBack }) {
           </div>
         )}
 
-        {/* অর্ডার পাওয়া গেলে লাইভ স্ট্যাটাস ও ক্রেডেনশিয়াল দেখাবে */}
         {orderData && (
           <div className="mt-6 pt-6 border-t border-gray-100 space-y-4 text-xs animate-fade-up">
-            <div className="flex flex-wrap justify-between items-center gap-2 bg-gray-50 p-4 rounded-xl border border-gray-200">
+            <div className="flex flex-wrap justify-between items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
               <div>
-                <span className="text-gray-400 block text-[11px]">Service Ordered</span>
+                <span className="text-gray-400 block text-[11px]">
+                  Service Ordered • <strong className="text-gray-700">{formatPrice(orderData.amount)}</strong>
+                </span>
                 <strong className="text-sm text-gray-900">{orderData.productTitle}</strong>
               </div>
-              <span className={`px-3 py-1 rounded-full font-extrabold ${isDelivered ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
-                {orderData.status}
-              </span>
-            </div>
-
-            {/* ৩-ধাপের ভিজ্যুয়াল প্রোগ্রেস বার */}
-            <div className="grid grid-cols-3 gap-2 text-center font-bold text-[11px]">
-              <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 1. Order Received</div>
-              <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 2. Account Verified</div>
-              <div className={`p-2.5 rounded-lg border ${isDelivered ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
-                {isDelivered ? '✓ 3. Credentials Dispatched' : '⏳ 3. Preparing Handover'}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openStyledInvoice(orderData, { name: orderData.buyerEmail.split('@')[0], email: orderData.buyerEmail })}
+                  className="bg-darazBlue hover:bg-indigo-600 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer"
+                >
+                  📄 Download Invoice
+                </button>
+                <span className={`px-3 py-1 rounded-full font-extrabold ${isDelivered ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
+                  {orderData.status}
+                </span>
               </div>
             </div>
 
-            {/* ডেলিভারি হয়ে থাকলে সরাসরি সিরিয়াল ক্রেডেনশিয়াল দেখাবে */}
+            <div className="grid grid-cols-3 gap-2 text-center font-bold text-[11px]">
+              <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 1. Order Confirmed</div>
+              <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 2. Payment Verified</div>
+              <div className={`p-2.5 rounded-lg border ${isDelivered ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                {isDelivered ? '✓ 3. Package Dispatched' : '⏳ 3. Preparing Handover'}
+              </div>
+            </div>
+
             <CredentialSerialBox credentials={orderData.credentials} />
           </div>
         )}

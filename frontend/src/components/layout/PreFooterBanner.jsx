@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { api } from '../../api';
 import { useContactLinks } from '../../hooks/useContactLinks';
+import { useStore } from '../../context/StoreContext';
 
-// ডায়নামিক Telegram ও WhatsApp বাটনসহ কমিউনিটি ও কুপন কার্ড
+// Paddle-কমপ্লায়েন্ট ও প্রফেশনাল নোটিফিকেশনসহ PreFooterBanner
 export default function PreFooterBanner() {
   const { getWhatsAppUrl, getTelegramUrl } = useContactLinks();
+  const { notify } = useStore();
   const [email, setEmail] = useState('');
   const [couponResult, setCouponResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -19,7 +21,7 @@ export default function PreFooterBanner() {
       setCouponResult(data);
       setEmail('');
     } catch {
-      alert('Failed to generate coupon.');
+      notify('Failed to generate coupon. Please try again.', 'error');
     } finally {
       setLoading(false);
     }
@@ -29,6 +31,7 @@ export default function PreFooterBanner() {
     if (!couponResult?.code) return;
     navigator.clipboard.writeText(couponResult.code);
     setCopied(true);
+    notify('Discount code copied!', 'success');
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -38,11 +41,11 @@ export default function PreFooterBanner() {
         <div className="bg-white rounded-2xl border border-gray-200 shadow-xs p-6 sm:p-8 flex flex-col sm:flex-row justify-between items-center gap-6">
           <div className="space-y-2.5 text-center sm:text-left">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
-              5,000+ Active Global Buyers
+              5,000+ Active Global Clients
             </span>
-            <h3 className="text-xl font-black text-gray-900">Join Our Verified Community</h3>
+            <h3 className="text-xl font-black text-gray-900">Join Our Global Community</h3>
             <p className="text-xs text-gray-500 leading-relaxed max-w-xs">
-              Get real-time stock alerts, live account proofs, and priority support on Telegram & WhatsApp.
+              Get real-time service updates, integration guides, and priority onboarding support on Telegram & WhatsApp.
             </p>
             <div className="pt-1 flex flex-wrap justify-center sm:justify-start gap-2">
               <a href={getTelegramUrl()} target="_blank" rel="noreferrer" className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg">
@@ -57,15 +60,15 @@ export default function PreFooterBanner() {
           <div className="grid grid-cols-2 gap-2 shrink-0 w-40">
             <div className="bg-blue-600 text-white p-3 rounded-xl text-center">
               <div className="text-xs font-black">PAYPAL</div>
-              <div className="text-[9px] opacity-80">USA / UK</div>
+              <div className="text-[9px] opacity-80">Gateway Setup</div>
             </div>
             <div className="bg-emerald-600 text-white p-3 rounded-xl text-center">
-              <div className="text-xs font-black">CHIME</div>
-              <div className="text-[9px] opacity-80">Bank + VCC</div>
+              <div className="text-xs font-black">FINTECH</div>
+              <div className="text-[9px] opacity-80">US Onboarding</div>
             </div>
             <div className="bg-sky-500 text-white p-3 rounded-xl text-center">
-              <div className="text-xs font-black">VENMO</div>
-              <div className="text-[9px] opacity-80">ID Verified</div>
+              <div className="text-xs font-black">CLOUD</div>
+              <div className="text-[9px] opacity-80">API & Tools</div>
             </div>
             <div className="bg-teal-700 text-white p-3 rounded-xl text-center">
               <div className="text-xs font-black">WISE</div>

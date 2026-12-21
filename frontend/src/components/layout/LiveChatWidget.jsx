@@ -2,10 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { api } from '../../api';
 import { uploadToCloudinary } from '../../utils/uploadImage';
 import { useContactLinks } from '../../hooks/useContactLinks';
+import { useStore } from '../../context/StoreContext';
 
-// ফ্লোটিং WhatsApp, Telegram ও লাইভ সাপোর্ট চ্যাট উইজেট
+// ট্রান্সপারেন্ট ফ্লোটিং বার ও অফিসিয়াল WhatsApp / Telegram SVG আইকনসহ লাইভ চ্যাট উইজেট
 export default function LiveChatWidget({ user }) {
   const { getWhatsAppUrl, getTelegramUrl } = useContactLinks();
+  const { notify } = useStore();
   const [chatOpen, setChatOpen] = useState(false);
   const [orderId, setOrderId] = useState('');
   const [message, setMessage] = useState('');
@@ -72,7 +74,7 @@ export default function LiveChatWidget({ user }) {
       const url = await uploadToCloudinary(file);
       await dispatchMessage('📎 Attached Screenshot', url);
     } catch (err) {
-      alert(err.message);
+      notify(err.message, 'error');
     } finally {
       setUploadingFile(false);
     }
@@ -132,12 +134,41 @@ export default function LiveChatWidget({ user }) {
           </div>
         )}
 
-        {/* ডায়নামিক ফ্লোটিং Telegram ও WhatsApp বাটন */}
-        <div className="pointer-events-auto flex items-center gap-2 bg-white/95 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-gray-200">
-          <a href={getTelegramUrl()} target="_blank" rel="noreferrer" title="Telegram" className="bg-sky-500 hover:bg-sky-600 text-white w-9 h-9 rounded-full flex items-center justify-center text-sm">✈️</a>
-          <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" title="WhatsApp" className="bg-emerald-500 hover:bg-emerald-600 text-white w-9 h-9 rounded-full flex items-center justify-center text-base">💬</a>
-          <button onClick={() => setChatOpen(!chatOpen)} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-full cursor-pointer">
-            🎧 Live Chat
+        {/* ট্রান্সপারেন্ট ফ্লোটিং বাটন ও অফিসিয়াল Telegram / WhatsApp SVG আইকন */}
+        <div className="pointer-events-auto flex items-center gap-2.5 bg-transparent">
+          {/* Official Telegram Icon */}
+          <a
+            href={getTelegramUrl()}
+            target="_blank"
+            rel="noreferrer"
+            title="Chat on Telegram"
+            className="bg-[#229ED9] hover:bg-[#1d8ec4] text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105"
+          >
+            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+          </a>
+
+          {/* Official WhatsApp Icon */}
+          <a
+            href={getWhatsAppUrl()}
+            target="_blank"
+            rel="noreferrer"
+            title="Chat on WhatsApp"
+            className="bg-[#25D366] hover:bg-[#20bd5a] text-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center transition-transform hover:scale-105"
+          >
+            <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+            </svg>
+          </a>
+
+          {/* Live Chat Button */}
+          <button
+            onClick={() => setChatOpen(!chatOpen)}
+            className="bg-indigo-600/90 hover:bg-indigo-600 backdrop-blur-md text-white font-bold text-xs px-4 py-2.5 rounded-full shadow-lg cursor-pointer transition-transform hover:scale-105 flex items-center gap-1.5"
+          >
+            <span>🎧</span>
+            <span>Live Chat</span>
           </button>
         </div>
       </div>

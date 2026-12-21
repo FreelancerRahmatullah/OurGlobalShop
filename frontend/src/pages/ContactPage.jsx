@@ -77,7 +77,7 @@ export default function ContactPage({ onBack }) {
           </div>
 
           <div className="pt-3 border-t border-gray-100 space-y-1.5 text-gray-600">
-            <div>Official Domain: <strong className="text-gray-900">ourglobalservice.com</strong></div>
+            <div>Official Domain: <strong className="text-gray-900">ourglobalshop.com</strong></div>
             <div>Support Email: <strong className="text-gray-900">{supportEmail}</strong></div>
             <div>Response Time: <strong className="text-emerald-600">Under 5 Minutes</strong></div>
           </div>

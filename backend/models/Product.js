@@ -12,9 +12,12 @@ const productSchema = new mongoose.Schema(
     delivery: { type: String, default: 'Instant Email & Dashboard Delivery' },
     warranty: { type: String, default: '14-Day Replacement Guarantee' },
     tiers: { type: [String], default: ['USA Verified', 'UK / EU Verified', 'Aged Business'] },
-    images: { type: [String], default: [] }, // Cloudinary থেকে পাওয়া ছবির লিংকগুলো এখানে থাকবে
+    images: { type: [String], default: [] },
     rating: { type: Number, default: 5.0 },
-    reviews: { type: Number, default: 1 }
+    reviews: { type: Number, default: 1 },
+    // অটো-ডেলিভারি ভল্ট ও লাইভ স্টক ফিল্ড
+    stock: { type: Number, default: 10 },
+    autoStockPool: { type: [String], default: [] }
   },
   { timestamps: true }
 );

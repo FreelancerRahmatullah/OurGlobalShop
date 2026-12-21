@@ -2,18 +2,23 @@ import React, { useState, useRef } from 'react';
 import CheckoutForm from './CheckoutForm';
 import OrderSuccessBox from './OrderSuccessBox';
 import { launchPaddleOverlay } from '../../utils/paddleCheckout';
+import { useStore } from '../../context/StoreContext';
 import { api } from '../../api';
 
-// Paddle পেমেন্ট সফল হওয়া মাত্রই ১০০% নিশ্চিতভাবে ডাটাবেজে অর্ডার সেভ করার মোডাল
+// Paddle, Crypto (TxID Verification) ও $100+ Referral Wallet Credit চেকআউট মোডাল
 export default function CheckoutModal({ product, onClose, onOrderCreated }) {
+  const { user, loginUser, formatPrice, notify } = useStore();
   const [orderDetails, setOrderDetails] = useState(null);
   const [processing, setProcessing] = useState(false);
   const orderSavedRef = useRef(false);
 
   if (!product) return null;
 
+  const walletBalance = Number(user?.walletBalance || 0);
+  const canPayWithWallet = user && walletBalance >= 100 && walletBalance >= Number(product.price);
+
   const saveOrderToDatabase = async (newOrder) => {
-    if (orderSavedRef.current) return; // ডুপ্লিকেট সেভ আটকানো হচ্ছে
+    if (orderSavedRef.current) return;
     orderSavedRef.current = true;
 
     try {
@@ -27,6 +32,32 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
     }
   };
 
+  const handleWalletCheckout = async () => {
+    if (!canPayWithWallet) return;
+    orderSavedRef.current = false;
+    const newOrderId = 'OGS-' + Math.floor(100000 + Math.random() * 900000);
+    const amountPaid = Number(product.price);
+
+    const walletOrder = {
+      orderId: newOrderId,
+      productId: product._id || product.id,
+      productTitle: product.title,
+      amount: amountPaid,
+      country: user.country || 'Global',
+      buyerEmail: user.email,
+      contactHandle: user.contactHandle || user.email,
+      paymentMethod: 'wallet_credit',
+      paymentStatus: 'Paid (Wallet Credit)',
+      status: 'Paid — Ready to Deliver'
+    };
+
+    const updatedUser = { ...user, walletBalance: Number((walletBalance - amountPaid).toFixed(2)) };
+    localStorage.setItem('ogs_user', JSON.stringify(updatedUser));
+    loginUser(updatedUser);
+    notify(`Paid ${formatPrice(amountPaid)} using Referral Wallet!`, 'success');
+    await saveOrderToDatabase(walletOrder);
+  };
+
   const handleOrderComplete = async (formData) => {
     orderSavedRef.current = false;
     const newOrderId = 'OGS-' + Math.floor(100000 + Math.random() * 900000);
@@ -34,6 +65,7 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
 
     const baseOrder = {
       orderId: newOrderId,
+      productId: product._id || product.id,
       productTitle: product.title,
       amount: finalPrice,
       couponCode: formData.couponCode || '',
@@ -41,8 +73,8 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
       buyerEmail: formData.buyerEmail,
       contactHandle: formData.contactHandle,
       paymentMethod: formData.paymentMethod,
-      paymentStatus: formData.paymentMethod === 'paddle' ? 'Paid' : 'Unpaid (COD)',
-      status: formData.paymentMethod === 'paddle' ? 'Paid — Ready to Deliver' : 'Pending Verification'
+      paymentStatus: formData.paymentMethod === 'paddle' ? 'Paid' : 'Pending TxID Verification',
+      status: formData.paymentMethod === 'paddle' ? 'Paid — Ready to Deliver' : 'Verifying Crypto TxID'
     };
 
     if (formData.paymentMethod === 'paddle') {
@@ -60,7 +92,7 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
         });
       } catch (err) {
         setProcessing(false);
-        alert(err.message);
+        notify(err.message, 'error');
       }
       return;
     }
@@ -91,6 +123,26 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
             <OrderSuccessBox order={orderDetails} onClose={resetAndClose} />
           ) : (
             <>
+              {canPayWithWallet && (
+                <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
+                  <div>
+                    <span className="font-extrabold text-emerald-900 block">
+                      🎁 Referral Wallet Unlocked ({formatPrice(walletBalance)})
+                    </span>
+                    <span className="text-emerald-700 text-[11px]">
+                      Pay instantly using your earned store credit!
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleWalletCheckout}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-lg cursor-pointer shrink-0"
+                  >
+                    Pay {formatPrice(product.price)} via Wallet ➔
+                  </button>
+                </div>
+              )}
+
               {processing && (
                 <div className="mb-3 p-3 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-bold text-center">
                   ⏳ Complete payment in the Paddle popup window...

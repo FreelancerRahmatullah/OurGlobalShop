@@ -6,7 +6,7 @@ export function useContactLinks() {
 
   const waNumber = storeSettings?.whatsappNumber || '8801774060159';
   const tgUsername = storeSettings?.telegramUsername || 'rahmat597306';
-  const supportEmail = storeSettings?.supportEmail || 'support@ourglobalservice.com';
+  const supportEmail = storeSettings?.supportEmail || 'support@ourglobalshop.com';
 
   // নির্ভুল https://wa.me এবং https://t.me লিংক তৈরি
   const getWhatsAppUrl = (text = '') =>
@@ -18,3 +18,4 @@ export function useContactLinks() {
 
   return { waNumber, tgUsername, supportEmail, getWhatsAppUrl, getTelegramUrl };
 }
+

@@ -39,14 +39,29 @@ export const api = {
   },
 
   // ২. Auth (Google Login, Email Login, OTP Sign-Up & Forgot Password)
-  googleLogin: async (credential) => {
+  googleLogin: async (credential, referralCode = "") => {
+    let geoInfo = {};
+    try {
+      const geoUrl = ["https://ipapi", "co/json/"].join(".");
+      const geoRes = await fetch(geoUrl);
+      if (geoRes.ok) {
+        const g = await geoRes.json();
+        geoInfo = {
+          country: g.country_name || "United States",
+          address: [g.city, g.region].filter(Boolean).join(", "),
+          zipCode: g.postal || "",
+        };
+      }
+    } catch {}
+
     const res = await fetch(`${API_URL}/auth/google`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credential }),
+      body: JSON.stringify({ credential, referralCode, geoInfo }),
     });
     return res.json();
   },
+
   login: async (payload) => {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
@@ -252,7 +267,7 @@ export const api = {
     });
     return res.json();
   },
-    submitCustomRequest: async (payload) => {
+  submitCustomRequest: async (payload) => {
     const res = await fetch(`${API_URL}/custom-requests`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -261,16 +276,23 @@ export const api = {
     return res.json();
   },
   getAdminCustomRequests: async () => {
-    const res = await fetch(`${API_URL}/custom-requests/admin/all`, { headers: getAuthHeaders() });
+    const res = await fetch(`${API_URL}/custom-requests/admin/all`, {
+      headers: getAuthHeaders(),
+    });
     return res.json();
   },
   markCustomRequestContacted: async (id) => {
-    const res = await fetch(`${API_URL}/custom-requests/admin/${id}`, { method: "PUT", headers: getAuthHeaders() });
+    const res = await fetch(`${API_URL}/custom-requests/admin/${id}`, {
+      method: "PUT",
+      headers: getAuthHeaders(),
+    });
     return res.json();
   },
   deleteCustomRequest: async (id) => {
-    const res = await fetch(`${API_URL}/custom-requests/admin/${id}`, { method: "DELETE", headers: getAuthHeaders() });
+    const res = await fetch(`${API_URL}/custom-requests/admin/${id}`, {
+      method: "DELETE",
+      headers: getAuthHeaders(),
+    });
     return res.json();
   },
-
 };

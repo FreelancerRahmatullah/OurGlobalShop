@@ -4,7 +4,7 @@ import LiveChatWidget from "./LiveChatWidget";
 import FooterBottom from "./FooterBottom";
 import { useContactLinks } from "../../hooks/useContactLinks";
 
-// ডায়নামিক WhatsApp ও Telegram লিংকসহ ৫-কলাম প্রফেশনাল ডার্ক ফুটার
+// ল্যাপটপ ও মোবাইল-ফ্রেন্ডলি স্লিম ৫-কলাম প্রফেশনাল ডার্ক ফুটার
 export default function Footer({ user, onNavigate, onSelectCategory }) {
   const { getWhatsAppUrl, getTelegramUrl, supportEmail } = useContactLinks();
 
@@ -13,64 +13,64 @@ export default function Footer({ user, onNavigate, onSelectCategory }) {
       <PreFooterBanner />
       <LiveChatWidget user={user} />
 
-      <footer className="mt-auto px-4 pb-20 w-full">
-        <div className="max-w-7xl mx-auto bg-[#0b1120] text-gray-300 pt-12 pb-8 px-6 sm:px-10 rounded-2xl shadow-xl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 text-xs">
-            <div className="lg:col-span-3 space-y-3.5">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#0b1120] border border-white/15 flex items-center justify-center shrink-0">
+      <footer className="mt-auto px-2.5 sm:px-4 pb-16 sm:pb-14 w-full">
+        <div className="max-w-7xl mx-auto bg-[#0b1120] text-gray-300 pt-7 pb-5 px-5 sm:px-8 rounded-2xl shadow-lg">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-5 sm:gap-6 text-xs">
+            {/* ১ম কলাম: ব্র্যান্ড ও বর্ণনা (মোবাইলে ফুল উইডথ) */}
+            <div className="col-span-2 sm:col-span-3 lg:col-span-4 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#0b1120] border border-white/15 flex items-center justify-center shrink-0">
                   <img
                     src="/logo-dark.png"
-                    alt="OurGlobalService Logo"
+                    alt="OurGlobalShop Logo"
                     className="w-full h-full object-contain scale-125"
                   />
                 </div>
                 <div>
-                  <span className="text-white font-black text-xl block leading-none">
-                    OurGlobal<span className="text-darazOrange">Service</span>
+                  <span className="text-white font-black text-lg block leading-none">
+                    OurGlobal<span className="text-darazOrange">Shop</span>
                   </span>
-                  <span className="text-[10px] text-emerald-400 font-bold tracking-wider uppercase block mt-1">
-                    Verified Marketplace
+                  <span className="text-[9px] text-emerald-400 font-bold tracking-wider uppercase block mt-0.5">
+                    Digital Solutions
                   </span>
                 </div>
               </div>
-              <p className="text-gray-400 leading-relaxed">
-                Verified USA, UK & Global financial and social accounts built
-                for international entrepreneurs. Backed by replacement warranty
-                & 24/7 support.
+              <p className="text-gray-400 text-[11px] leading-relaxed max-w-sm">
+                International payment gateway setup, multi-currency business
+                onboarding, and cloud tools backed by a 14-day refund guarantee.
               </p>
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-0.5 text-[11px]">
                 <a
                   href={getWhatsAppUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-8 h-8 rounded-lg bg-white/5 hover:bg-emerald-600 flex items-center justify-center text-white"
+                  className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-emerald-600 text-white font-semibold"
                 >
-                  💬
+                  💬 WhatsApp
                 </a>
                 <a
                   href={getTelegramUrl()}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-8 h-8 rounded-lg bg-white/5 hover:bg-sky-500 flex items-center justify-center text-white"
+                  className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-sky-500 text-white font-semibold"
                 >
-                  ✈️
+                  ✈️ Telegram
                 </a>
-              </div>
-              <div className="text-[11px] text-gray-400 pt-1">
-                ✉️{" "}
                 <a
                   href={`mailto:${supportEmail}`}
-                  className="hover:text-white underline"
+                  className="text-gray-400 hover:text-white underline truncate"
                 >
-                  {supportEmail}
+                  ✉️ {supportEmail}
                 </a>
               </div>
             </div>
 
-            <div className="lg:col-span-2 space-y-2.5">
-              <h4 className="text-white font-extrabold text-sm">Services</h4>
-              <ul className="space-y-2 text-gray-400">
+            {/* ২য় কলাম: Solutions */}
+            <div className="lg:col-span-2 space-y-1.5">
+              <h4 className="text-white font-extrabold text-xs uppercase tracking-wider">
+                Solutions
+              </h4>
+              <ul className="space-y-1 text-[11px] text-gray-400">
                 {["PayPal", "Venmo", "Chime", "CashApp", "Wise", "WeChat"].map(
                   (cat) => (
                     <li key={cat}>
@@ -81,7 +81,7 @@ export default function Footer({ user, onNavigate, onSelectCategory }) {
                         }}
                         className="hover:text-white cursor-pointer"
                       >
-                        {cat} Accounts
+                        {cat} Setup
                       </button>
                     </li>
                   ),
@@ -89,9 +89,12 @@ export default function Footer({ user, onNavigate, onSelectCategory }) {
               </ul>
             </div>
 
-            <div className="lg:col-span-2 space-y-2.5">
-              <h4 className="text-white font-extrabold text-sm">Support</h4>
-              <ul className="space-y-2 text-gray-400">
+            {/* ৩য় কলাম: Support */}
+            <div className="lg:col-span-2 space-y-1.5">
+              <h4 className="text-white font-extrabold text-xs uppercase tracking-wider">
+                Support
+              </h4>
+              <ul className="space-y-1 text-[11px] text-gray-400">
                 <li>
                   <button
                     onClick={() => onNavigate && onNavigate("track")}
@@ -105,7 +108,7 @@ export default function Footer({ user, onNavigate, onSelectCategory }) {
                     onClick={() => onNavigate && onNavigate("contact")}
                     className="hover:text-white cursor-pointer"
                   >
-                    Custom Account
+                    Custom Setup
                   </button>
                 </li>
                 <li>
@@ -116,23 +119,32 @@ export default function Footer({ user, onNavigate, onSelectCategory }) {
                     Contact Us
                   </button>
                 </li>
-                <li>
-                  <span className="text-emerald-400 font-semibold">
-                    ✓ 14-Day Warranty
-                  </span>
+                <li className="text-emerald-400 font-semibold">
+                  ✓ 14-Day Refund
                 </li>
               </ul>
             </div>
 
-            <div className="lg:col-span-2 space-y-2.5">
-              <h4 className="text-white font-extrabold text-sm">Company</h4>
-              <ul className="space-y-2 text-gray-400">
+            {/* ৪র্থ কলাম: Company */}
+            <div className="lg:col-span-2 space-y-1.5">
+              <h4 className="text-white font-extrabold text-xs uppercase tracking-wider">
+                Company
+              </h4>
+              <ul className="space-y-1 text-[11px] text-gray-400">
                 <li>
                   <button
                     onClick={() => onNavigate && onNavigate("about")}
                     className="hover:text-white cursor-pointer"
                   >
                     About Us
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => onNavigate && onNavigate("guides")}
+                    className="hover:text-white cursor-pointer"
+                  >
+                    Setup Guides
                   </button>
                 </li>
                 <li>
@@ -156,33 +168,22 @@ export default function Footer({ user, onNavigate, onSelectCategory }) {
                     onClick={() => onNavigate && onNavigate("refund")}
                     className="hover:text-white cursor-pointer"
                   >
-                    Replacement Policy
+                    Refund Policy
                   </button>
                 </li>
               </ul>
             </div>
 
-            <div className="lg:col-span-3 space-y-2.5">
-              <h4 className="text-white font-extrabold text-sm">
-                Buyer Protection
+            {/* ৫ম কলাম: Buyer Protection */}
+            <div className="lg:col-span-2 space-y-1.5">
+              <h4 className="text-white font-extrabold text-xs uppercase tracking-wider">
+                Protection
               </h4>
-              <ul className="space-y-2 text-gray-400">
-                <li className="flex items-center gap-2">
-                  <span className="text-emerald-400 font-bold">🛡️</span>
-                  <span>14-Day Replacement Guarantee</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-amber-400 font-bold">⚡</span>
-                  <span>5–15 Min Instant Delivery</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-sky-400 font-bold">🔒</span>
-                  <span>256-Bit SSL & Secure Checkout</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-indigo-400 font-bold">🎧</span>
-                  <span>24/7 Post-Delivery Live Care</span>
-                </li>
+              <ul className="space-y-1 text-[11px] text-gray-400">
+                <li>🛡️ 14-Day Guarantee</li>
+                <li>⚡ Instant Delivery</li>
+                <li>🔒 256-Bit SSL</li>
+                <li>🎧 24/7 Live Care</li>
               </ul>
             </div>
           </div>

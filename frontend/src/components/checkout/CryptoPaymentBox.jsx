@@ -1,60 +1,70 @@
-import React from 'react';
-import { useContactLinks } from '../../hooks/useContactLinks';
+import React, { useState } from 'react';
+import { useStore } from '../../context/StoreContext';
 
-// অর্ডার সফল হওয়ার পর কনফার্মেশন বক্স (সরাসরি আপনার ডায়নামিক WhatsApp-এ কানেক্টেড)
-export default function OrderSuccessBox({ order, onClose }) {
-  const { getWhatsAppUrl } = useContactLinks();
+// USDT ওয়ালেট কপি এবং বাধ্যতামূলক Transaction ID (TxID / Hash) ইনপুট বক্স
+export default function CryptoPaymentBox({ walletAddress, amount, txHash = '', setTxHash }) {
+  const { storeSettings, formatPrice, notify } = useStore();
+  const [copied, setCopied] = useState(false);
 
-  const orderMessage = `Hello OGS! I just placed Order ${order.orderId} for ${order.productTitle} ($${Number(order.amount).toFixed(2)} USD).`;
+  const activeWallet =
+    walletAddress ||
+    storeSettings?.usdtWallet ||
+    import.meta.env.VITE_USDT_WALLET ||
+    'TYourUSDTWalletAddressHereTRC20';
+
+  const handleCopyWallet = () => {
+    navigator.clipboard.writeText(activeWallet);
+    setCopied(true);
+    notify('USDT Wallet Address copied!', 'success');
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
-    <div className="text-center py-4 space-y-4 text-xs animate-fade-up">
-      <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto shadow-xs">
-        ✓
+    <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3 text-xs">
+      <div className="flex items-center justify-between">
+        <span className="font-extrabold text-emerald-900">
+          ₿ Send Exact Amount: <strong className="text-darazOrange">{formatPrice(amount)}</strong> (${Number(amount || 0).toFixed(2)} USDT)
+        </span>
+        <span className="bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+          TRC20 / BEP20
+        </span>
       </div>
 
-      <div>
-        <h4 className="text-xl font-black text-gray-900">Order Confirmed!</h4>
-        <p className="text-gray-500 mt-1">
-          Your order has been received. Track delivery status in your dashboard.
-        </p>
-      </div>
+      <p className="text-[11px] text-emerald-800">
+        1. Copy our USDT wallet address below and send the exact amount.<br />
+        2. Paste your <strong>Transaction ID (TxID / Hash)</strong> below to verify your payment.
+      </p>
 
-      <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-left space-y-2">
-        <div className="flex justify-between">
-          <span className="text-gray-500">Order ID:</span>
-          <strong className="font-mono text-indigo-600 font-extrabold">{order.orderId}</strong>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-gray-500">Service:</span>
-          <strong className="text-gray-900 truncate max-w-[200px]">{order.productTitle}</strong>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-gray-500">Total Paid:</span>
-          <strong className="text-darazOrange font-black">${Number(order.amount).toFixed(2)} USD</strong>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-gray-500">Payment Status:</span>
-          <strong className="text-emerald-600">{order.paymentStatus}</strong>
-        </div>
-      </div>
-
-      <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
-        <a
-          href={getWhatsAppUrl(orderMessage)}
-          target="_blank"
-          rel="noreferrer"
-          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-center transition-colors"
-        >
-          💬 Notify Support on WhatsApp
-        </a>
+      <div className="flex items-center gap-2 bg-white border border-emerald-300 rounded-lg p-2">
+        <input
+          type="text"
+          readOnly
+          value={activeWallet}
+          className="flex-1 font-mono text-[11px] text-gray-800 bg-transparent focus:outline-none select-all"
+        />
         <button
           type="button"
-          onClick={onClose}
-          className="flex-1 bg-darazBlue hover:bg-slate-800 text-white font-bold py-3 rounded-xl cursor-pointer transition-colors"
+          onClick={handleCopyWallet}
+          className="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-md cursor-pointer shrink-0"
         >
-          Done & Close
+          {copied ? '✓ Copied' : 'Copy Address'}
         </button>
+      </div>
+
+      {/* বাধ্যতামূলক Transaction ID ইনপুট বক্স */}
+      <div>
+        <label className="block font-extrabold text-emerald-950 mb-1">
+          Transaction ID / Hash (TxID) *
+        </label>
+        <input
+          type="text"
+          required
+          minLength={8}
+          value={txHash}
+          onChange={(e) => setTxHash && setTxHash(e.target.value)}
+          placeholder="Paste your USDT TxID / Binance Order ID (min 8 chars)..."
+          className="w-full bg-white border border-emerald-400 rounded-lg px-3 py-2 font-mono text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
       </div>
     </div>
   );

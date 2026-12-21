@@ -2,13 +2,47 @@ import { useState, useEffect } from 'react';
 import { initialProducts } from '../data/initialProducts';
 import { api } from '../api';
 
-// পুরো অ্যাপের সব ডাটা, কার্ট, উইশলিস্ট, সেটিংস এবং প্রফেশনাল নোটিফিকেশন হুক
+// আন্তর্জাতিক কারেন্সি এক্সচেঞ্জ রেট (Base: USD)
+const CURRENCY_CONFIG = {
+  USD: { symbol: '$', rate: 1, flag: '🇺🇸' },
+  EUR: { symbol: '€', rate: 0.92, flag: '🇪🇺' },
+  GBP: { symbol: '£', rate: 0.79, flag: '🇬🇧' },
+  CAD: { symbol: 'C$', rate: 1.38, flag: '🇨🇦' },
+  AUD: { symbol: 'A$', rate: 1.52, flag: '🇦🇺' }
+};
+
 export function useStoreManager() {
   const [products, setProducts] = useState(initialProducts);
   const [orders, setOrders] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [checkoutProduct, setCheckoutProduct] = useState(null);
   const [authOpen, setAuthOpen] = useState(false);
+
+  // রেফারেল লিংক (?ref=CODE) দিয়ে সাইটে ঢুকলে অটোমেটিক Sign-Up মোডাল ওপেন হবে
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const refCode = params.get('ref')?.trim().toUpperCase();
+    const savedUser = localStorage.getItem('ogs_user');
+    if (refCode) {
+      localStorage.setItem('ogs_ref_code', refCode);
+      if (!savedUser) {
+        setAuthOpen(true);
+      }
+    }
+  }, []);
+
+  // মাল্টি-কারেন্সি স্টেট
+  const [currency, setCurrency] = useState(() => localStorage.getItem('ogs_currency') || 'USD');
+
+  useEffect(() => {
+    localStorage.setItem('ogs_currency', currency);
+  }, [currency]);
+
+  const formatPrice = (usdAmount) => {
+    const cfg = CURRENCY_CONFIG[currency] || CURRENCY_CONFIG.USD;
+    const converted = Number(usdAmount || 0) * cfg.rate;
+    return `${cfg.symbol}${converted.toFixed(2)}`;
+  };
 
   // প্রফেশনাল নোটিফিকেশন ব্যানার স্টেট
   const [notice, setNotice] = useState(null);
@@ -17,13 +51,12 @@ export function useStoreManager() {
     setTimeout(() => setNotice(null), 3200);
   };
 
-  // ডায়নামিক স্টোর সেটিংস (WhatsApp, Telegram, Support Email, USDT Wallet)
   const [storeSettings, setStoreSettings] = useState({
     whatsappNumber: '8801774060159',
     telegramUsername: 'rahmat597306',
-    supportEmail: 'support@ourglobalservice.com',
+    supportEmail: 'support@ourglobalshop.com',
     usdtWallet: import.meta.env.VITE_USDT_WALLET || '',
-    announcementText: 'Instant Credential Delivery • 24/7 Support'
+    announcementText: 'Instant Digital Delivery • 24/7 Support'
   });
 
   const [user, setUser] = useState(() => {
@@ -31,10 +64,12 @@ export function useStoreManager() {
     return saved ? JSON.parse(saved) : null;
   });
 
+  // পেজ রিফ্রেশ করলে বর্তমান পেজ ধরে রাখার স্টেট
   const [viewMode, setViewMode] = useState(() => {
     const savedUser = JSON.parse(localStorage.getItem('ogs_user') || 'null');
     const savedView = localStorage.getItem('ogs_view_mode') || 'store';
     if ((savedView === 'admin' || savedView === 'buyer') && !savedUser) return 'store';
+    if (savedView === 'details' && !localStorage.getItem('ogs_active_product') && !new URLSearchParams(window.location.search).get('product')) return 'store';
     return savedView;
   });
 
@@ -54,10 +89,29 @@ export function useStoreManager() {
     return saved ? JSON.parse(saved) : [];
   });
 
+  // ব্রাউজার রিফ্রেশ (F5) করলেও যেন একই পেজ (guides সহ) ওপেন থাকে তার লজিক
   useEffect(() => {
     localStorage.setItem('ogs_view_mode', viewMode);
+    const currentHash = window.location.hash.replace('#', '');
+    if (viewMode === 'store') {
+      if (currentHash && currentHash !== 'catalog') {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    } else if (currentHash !== viewMode) {
+      window.history.replaceState(null, '', `#${viewMode}`);
+    }
   }, [viewMode]);
 
+  useEffect(() => {
+    const hashPage = window.location.hash.replace('#', '');
+    const validPages = ['details', 'about', 'contact', 'guides', 'terms', 'privacy', 'refund', 'track', 'buyer', 'admin'];
+    if (validPages.includes(hashPage)) {
+      const savedUser = JSON.parse(localStorage.getItem('ogs_user') || 'null');
+      if ((hashPage === 'buyer' || hashPage === 'admin') && !savedUser) return;
+      if (hashPage === 'details' && !localStorage.getItem('ogs_active_product')) return;
+      setViewMode(hashPage);
+    }
+  }, []);
   useEffect(() => {
     if (activeProduct) localStorage.setItem('ogs_active_product', JSON.stringify(activeProduct));
   }, [activeProduct]);
@@ -110,6 +164,18 @@ export function useStoreManager() {
       .then((data) => { if (data && data.key) setStoreSettings((prev) => ({ ...prev, ...data })); })
       .catch(() => {});
   }, []);
+
+  // ডাইরেক্ট প্রোডাক্ট লিংক (?product=ID) দিয়ে কেউ ঢুকলে সরাসরি ওই প্রোডাক্ট খুলবে
+  useEffect(() => {
+    const prodId = new URLSearchParams(window.location.search).get('product');
+    if (prodId && products.length > 0) {
+      const found = products.find((p) => (p._id || p.id) === prodId);
+      if (found) {
+        setActiveProduct(found);
+        setViewMode('details');
+      }
+    }
+  }, [products]);
 
   useEffect(() => {
     if (!user) return;
@@ -197,6 +263,10 @@ export function useStoreManager() {
     setStoreSettings,
     notice,
     setNotice,
-    notify
+    notify,
+    currency,
+    setCurrency,
+    formatPrice,
+    currencies: CURRENCY_CONFIG
   };
 }
