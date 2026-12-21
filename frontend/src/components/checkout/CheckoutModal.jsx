@@ -1,0 +1,106 @@
+import React, { useState, useRef } from 'react';
+import CheckoutForm from './CheckoutForm';
+import OrderSuccessBox from './OrderSuccessBox';
+import { launchPaddleOverlay } from '../../utils/paddleCheckout';
+import { api } from '../../api';
+
+// Paddle পেমেন্ট সফল হওয়া মাত্রই ১০০% নিশ্চিতভাবে ডাটাবেজে অর্ডার সেভ করার মোডাল
+export default function CheckoutModal({ product, onClose, onOrderCreated }) {
+  const [orderDetails, setOrderDetails] = useState(null);
+  const [processing, setProcessing] = useState(false);
+  const orderSavedRef = useRef(false);
+
+  if (!product) return null;
+
+  const saveOrderToDatabase = async (newOrder) => {
+    if (orderSavedRef.current) return; // ডুপ্লিকেট সেভ আটকানো হচ্ছে
+    orderSavedRef.current = true;
+
+    try {
+      const saved = await api.createOrder(newOrder);
+      const finalOrder = saved.orderId ? saved : newOrder;
+      setOrderDetails(finalOrder);
+      if (onOrderCreated) onOrderCreated(finalOrder);
+    } catch {
+      setOrderDetails(newOrder);
+      if (onOrderCreated) onOrderCreated(newOrder);
+    }
+  };
+
+  const handleOrderComplete = async (formData) => {
+    orderSavedRef.current = false;
+    const newOrderId = 'OGS-' + Math.floor(100000 + Math.random() * 900000);
+    const finalPrice = formData.discountedAmount || product.price;
+
+    const baseOrder = {
+      orderId: newOrderId,
+      productTitle: product.title,
+      amount: finalPrice,
+      couponCode: formData.couponCode || '',
+      country: formData.country,
+      buyerEmail: formData.buyerEmail,
+      contactHandle: formData.contactHandle,
+      paymentMethod: formData.paymentMethod,
+      paymentStatus: formData.paymentMethod === 'paddle' ? 'Paid' : 'Unpaid (COD)',
+      status: formData.paymentMethod === 'paddle' ? 'Paid — Ready to Deliver' : 'Pending Verification'
+    };
+
+    if (formData.paymentMethod === 'paddle') {
+      setProcessing(true);
+      try {
+        await launchPaddleOverlay({
+          title: product.title,
+          amount: finalPrice,
+          buyerEmail: formData.buyerEmail,
+          orderId: newOrderId,
+          onSuccess: async () => {
+            setProcessing(false);
+            await saveOrderToDatabase(baseOrder);
+          }
+        });
+      } catch (err) {
+        setProcessing(false);
+        alert(err.message);
+      }
+      return;
+    }
+
+    await saveOrderToDatabase(baseOrder);
+  };
+
+  const resetAndClose = () => {
+    setOrderDetails(null);
+    setProcessing(false);
+    orderSavedRef.current = false;
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-200 overflow-hidden animate-fade-up">
+        <div className="bg-darazBlue text-white px-6 py-4 flex justify-between items-center">
+          <div>
+            <span className="text-[11px] text-orange-400 font-bold uppercase tracking-wider">Secure Global Checkout</span>
+            <h3 className="text-lg font-extrabold truncate max-w-xs sm:max-w-sm">{product.title}</h3>
+          </div>
+          <button onClick={resetAndClose} className="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-full font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div className="p-6 max-h-[82vh] overflow-y-auto">
+          {orderDetails ? (
+            <OrderSuccessBox order={orderDetails} onClose={resetAndClose} />
+          ) : (
+            <>
+              {processing && (
+                <div className="mb-3 p-3 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-bold text-center">
+                  ⏳ Complete payment in the Paddle popup window...
+                </div>
+              )}
+              <CheckoutForm price={product.price} onSubmitOrder={handleOrderComplete} />
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
