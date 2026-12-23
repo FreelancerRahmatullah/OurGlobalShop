@@ -3,7 +3,7 @@ import DeliverAccountModal from "./DeliverAccountModal";
 import { api } from "../../api";
 import { useStore } from "../../context/StoreContext";
 
-// Crypto TxID ব্যাজ, ইনলাইন ডিলিট কনফার্ম ও Auto-Delivered ট্যাগসহ অ্যাডমিন অর্ডার ম্যানেজার
+// Crypto TxID ব্যাজ, ১-ক্লিক Email/WhatsApp কন্টাক্ট ও Delivery ফর্মসহ অ্যাডমিন অর্ডার ম্যানেজার
 export default function AdminOrderManager({ orders, onDeliverOrder }) {
   const { notify } = useStore();
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -47,7 +47,6 @@ export default function AdminOrderManager({ orders, onDeliverOrder }) {
     const match = String(contactStr).split("| TxID:");
     return match.length > 1 ? match[1].trim() : "";
   };
-
   return (
     <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-xs text-xs">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b pb-3.5 mb-4">
@@ -56,7 +55,7 @@ export default function AdminOrderManager({ orders, onDeliverOrder }) {
             Customer Orders & Credential Delivery ({filteredOrders.length})
           </h3>
           <p className="text-[11px] text-gray-400">
-            Verify Crypto TxIDs, dispatch credentials, or export accounting CSV
+            Verify Crypto TxIDs, contact buyers directly, or dispatch credentials
           </p>
         </div>
 
@@ -92,6 +91,10 @@ export default function AdminOrderManager({ orders, onDeliverOrder }) {
             const isDelivered = ord.status === "Delivered";
             const txId = extractTxId(ord.contactHandle);
             const cleanContact = String(ord.contactHandle || "").split("| TxID:")[0].trim();
+            const buyerEmail = ord.buyerEmail || ord.email || "";
+            const cleanPhone = cleanContact.replace(/[^0-9]/g, "");
+            const mailSubject = encodeURIComponent(`Update regarding your OurGlobalShop Order ${ord.orderId}`);
+            const mailBody = encodeURIComponent(`Hello,\n\nRegarding your order ${ord.orderId} (${ord.productTitle}), we need a quick confirmation from you:\n\n`);
 
             return (
               <div
@@ -125,7 +128,7 @@ export default function AdminOrderManager({ orders, onDeliverOrder }) {
 
                   <div className="font-bold text-gray-900 text-sm">{ord.productTitle}</div>
                   <div className="text-gray-600">
-                    Buyer: <strong>{ord.buyerEmail || ord.email}</strong> ({ord.country}) • Contact:{" "}
+                    Buyer: <strong>{buyerEmail}</strong> ({ord.country}) • Contact:{" "}
                     <strong>{cleanContact}</strong>
                   </div>
                   <div className="text-gray-600">
@@ -134,30 +137,52 @@ export default function AdminOrderManager({ orders, onDeliverOrder }) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {buyerEmail && (
+                    <a
+                      href={`mailto:${buyerEmail}?subject=${mailSubject}&body=${mailBody}`}
+                      title="Send Email to Buyer"
+                      className="bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 font-bold px-3 py-2 rounded-lg transition-colors"
+                    >
+                      ✉️ Email
+                    </a>
+                  )}
+
+                  {cleanPhone.length >= 7 && !cleanContact.startsWith("@") && (
+                    <a
+                      href={`https://wa.me{cleanPhone}?text=${encodeURIComponent(`Hello! Regarding your OurGlobalShop Order ${ord.orderId}: `)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Message Buyer on WhatsApp"
+                      className="bg-emerald-50 hover:bg-[#25D366] text-emerald-700 hover:text-white border border-emerald-200 font-bold px-3 py-2 rounded-lg transition-colors"
+                    >
+                      💬 WhatsApp
+                    </a>
+                  )}
+
                   <button
                     onClick={() => setSelectedOrder(ord)}
-                    className={`font-extrabold px-4 py-2.5 rounded-lg shadow-xs cursor-pointer ${
+                    className={`font-extrabold px-4 py-2 rounded-lg shadow-xs cursor-pointer ${
                       isDelivered
                         ? "bg-gray-900 hover:bg-indigo-600 text-white"
                         : "bg-emerald-600 hover:bg-emerald-700 text-white"
                     }`}
                   >
-                    {isDelivered ? "✏️ Edit Delivered Details" : "📦 Open Delivery Form ➔"}
+                    {isDelivered ? "✏️ Edit Delivery" : "📦 Deliver ➔"}
                   </button>
 
                   {confirmDeleteId === ord.orderId ? (
                     <button
                       onClick={() => handleDeleteOrder(ord.orderId)}
-                      className="bg-red-600 text-white font-extrabold px-3 py-2.5 rounded-lg cursor-pointer"
+                      className="bg-red-600 text-white font-extrabold px-3 py-2 rounded-lg cursor-pointer"
                     >
-                      Confirm Delete?
+                      Confirm?
                     </button>
                   ) : (
                     <button
                       onClick={() => setConfirmDeleteId(ord.orderId)}
                       title="Delete Order"
-                      className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold px-3 py-2.5 rounded-lg cursor-pointer transition-colors"
+                      className="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold px-3 py-2 rounded-lg cursor-pointer transition-colors"
                     >
                       🗑️
                     </button>

@@ -27,7 +27,23 @@ export default function AdminDashboardPage({
   onExitAdmin,
   onLogout,
 }) {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState(
+    () => localStorage.getItem("ogs_admin_tab") || "overview",
+  );
+
+  React.useEffect(() => {
+    localStorage.setItem("ogs_admin_tab", activeTab);
+  }, [activeTab]);
+
+  React.useEffect(() => {
+    const onTabEvent = (e) => {
+      if (e.detail?.role === "admin" && e.detail?.tab)
+        setActiveTab(e.detail.tab);
+    };
+    window.addEventListener("ogs-switch-tab", onTabEvent);
+    return () => window.removeEventListener("ogs-switch-tab", onTabEvent);
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState("");
 
   const todayDate = new Date().toLocaleDateString("en-US", {

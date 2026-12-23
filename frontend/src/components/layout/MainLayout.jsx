@@ -1,30 +1,33 @@
-import React from 'react';
-import Navbar from './Navbar';
-import Footer from './Footer';
-import HomePage from '../../pages/HomePage';
-import ProductDetailsPage from '../../pages/ProductDetailsPage';
-import BuyerDashboardPage from '../../pages/BuyerDashboardPage';
-import AdminDashboardPage from '../../pages/AdminDashboardPage';
-import AboutPage from '../../pages/AboutPage';
-import ContactPage from '../../pages/ContactPage';
-import LegalPolicyPage from '../../pages/LegalPolicyPage';
-import TrackOrderPage from '../../pages/TrackOrderPage';
-import GuidesPage from '../../pages/GuidesPage';
-import CheckoutModal from '../checkout/CheckoutModal';
-import CartDrawer from '../checkout/CartDrawer';
-import AuthModal from '../AuthModal';
-import NotificationBanner from '../common/NotificationBanner';
-import SocialProofPopup from '../common/SocialProofPopup';
-import { useStore } from '../../context/StoreContext';
-import { scrollToSection } from '../../utils/scrollToSection';
+import React from "react";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
+import MobileBottomNav from "./MobileBottomNav";
+import HomePage from "../../pages/HomePage";
+import ProductDetailsPage from "../../pages/ProductDetailsPage";
+import BuyerDashboardPage from "../../pages/BuyerDashboardPage";
+import AdminDashboardPage from "../../pages/AdminDashboardPage";
+import AboutPage from "../../pages/AboutPage";
+import ContactPage from "../../pages/ContactPage";
+import LegalPolicyPage from "../../pages/LegalPolicyPage";
+import TrackOrderPage from "../../pages/TrackOrderPage";
+import GuidesPage from "../../pages/GuidesPage";
+import CheckoutModal from "../checkout/CheckoutModal";
+import CartDrawer from "../checkout/CartDrawer";
+import AuthModal from "../AuthModal";
+import NotificationBanner from "../common/NotificationBanner";
+import SocialProofPopup from "../common/SocialProofPopup";
+import { useStore } from "../../context/StoreContext";
+import { scrollToSection } from "../../utils/scrollToSection";
+import { useIdleTimeout } from "../../hooks/useIdleTimeout";
 
-// GuidesPage রাউট ও সিকিউর অ্যাক্সেস কন্ট্রোলসহ MainLayout
+// MobileBottomNav, GuidesPage রাউট ও সিকিউর অ্যাক্সেস কন্ট্রোলসহ MainLayout
 export default function MainLayout() {
   const store = useStore();
-  const legalPages = ['privacy', 'terms', 'refund'];
+  useIdleTimeout(store.user, store.logoutUser, store.notify);
+  const legalPages = ["privacy", "terms", "refund"];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col pb-14 lg:pb-0">
       <Navbar
         user={store.user}
         activePage={store.viewMode}
@@ -35,36 +38,50 @@ export default function MainLayout() {
         onNavigate={store.navigateTo}
         onOpenAuth={() => store.setAuthOpen(true)}
         onSearch={(q) => {
-          store.setViewMode('store');
-          store.setSelectedCategory(q.trim() || 'All');
+          store.setViewMode("store");
+          store.setSelectedCategory(q.trim() || "All");
         }}
       />
 
-      <main>
-        {store.viewMode === 'store' && <HomePage />}
+      <main className="flex-1 w-full">
+        {store.viewMode === "store" && <HomePage />}
 
-        {store.viewMode === 'details' && store.activeProduct && (
+        {store.viewMode === "details" && store.activeProduct && (
           <ProductDetailsPage
             product={store.activeProduct}
-            relatedProducts={store.products.filter((p) => p.id !== store.activeProduct.id)}
-            onBack={() => store.navigateTo('store')}
+            relatedProducts={store.products.filter(
+              (p) => p.id !== store.activeProduct.id,
+            )}
+            onBack={() => store.navigateTo("store")}
             onAddToCart={(prod) => {
               if (!store.user) {
-                store.notify('Please Sign In or Create an Account to add items to cart.', 'warning');
+                store.notify(
+                  "Please Sign In or Create an Account to add items to cart.",
+                  "warning",
+                );
                 return store.setAuthOpen(true);
               }
-              if (store.user.role === 'admin') {
-                return store.notify('Admin accounts cannot place orders.', 'error');
+              if (store.user.role === "admin") {
+                return store.notify(
+                  "Admin accounts cannot place orders.",
+                  "error",
+                );
               }
               store.addToCart(prod);
             }}
             onProceedCheckout={(prod) => {
               if (!store.user) {
-                store.notify('Please Sign In or Create an Account to place an order.', 'warning');
+                store.notify(
+                  "Please Sign In or Create an Account to place an order.",
+                  "warning",
+                );
                 return store.setAuthOpen(true);
               }
-              if (store.user.role === 'admin') {
-                return store.notify('Admin accounts cannot place orders.', 'error');
+              if (store.user.role === "admin") {
+                return store.notify(
+                  "Admin accounts cannot place orders.",
+                  "error",
+                );
               }
               store.setCheckoutProduct(prod);
             }}
@@ -75,17 +92,17 @@ export default function MainLayout() {
           />
         )}
 
-        {store.viewMode === 'buyer' && store.user && (
+        {store.viewMode === "buyer" && store.user && (
           <BuyerDashboardPage
             user={store.user}
             orders={store.orders}
             onUserUpdated={(updatedUser) => store.loginUser(updatedUser)}
-            onBackToStore={() => store.navigateTo('store')}
+            onBackToStore={() => store.navigateTo("store")}
             onLogout={store.logoutUser}
           />
         )}
 
-        {store.viewMode === 'admin' && store.user?.role === 'admin' && (
+        {store.viewMode === "admin" && store.user?.role === "admin" && (
           <AdminDashboardPage
             user={store.user}
             onUserUpdated={(updatedUser) => store.loginUser(updatedUser)}
@@ -97,18 +114,29 @@ export default function MainLayout() {
             onUpdateProduct={store.updateProduct}
             onDeleteProduct={store.deleteProduct}
             onDeliverOrder={store.deliverOrder}
-            onExitAdmin={() => store.navigateTo('store')}
+            onExitAdmin={() => store.navigateTo("store")}
             onLogout={store.logoutUser}
           />
         )}
 
-        {store.viewMode === 'about' && <AboutPage onBack={() => store.navigateTo('store')} />}
-        {store.viewMode === 'contact' && <ContactPage onBack={() => store.navigateTo('store')} />}
-        {store.viewMode === 'track' && <TrackOrderPage onBack={() => store.navigateTo('store')} />}
-        {store.viewMode === 'guides' && <GuidesPage onBack={() => store.navigateTo('store')} />}
+        {store.viewMode === "about" && (
+          <AboutPage onBack={() => store.navigateTo("store")} />
+        )}
+        {store.viewMode === "contact" && (
+          <ContactPage onBack={() => store.navigateTo("store")} />
+        )}
+        {store.viewMode === "track" && (
+          <TrackOrderPage onBack={() => store.navigateTo("store")} />
+        )}
+        {store.viewMode === "guides" && (
+          <GuidesPage onBack={() => store.navigateTo("store")} />
+        )}
 
         {legalPages.includes(store.viewMode) && (
-          <LegalPolicyPage pageType={store.viewMode} onBack={() => store.navigateTo('store')} />
+          <LegalPolicyPage
+            pageType={store.viewMode}
+            onBack={() => store.navigateTo("store")}
+          />
         )}
       </main>
 
@@ -117,14 +145,21 @@ export default function MainLayout() {
         onNavigate={store.navigateTo}
         onSelectCategory={(cat) => {
           store.setSelectedCategory(cat);
-          store.setViewMode('store');
-          scrollToSection('catalog');
+          store.setViewMode("store");
+          scrollToSection("catalog");
         }}
       />
 
-      <NotificationBanner notice={store.notice} onClose={() => store.setNotice(null)} />
-      <SocialProofPopup isAdminView={store.viewMode === 'admin'} />
+      {/* মোবাইলের জন্য অ্যাপ-স্টাইল স্টিকি বটম নেভিগেশন বার */}
+      <MobileBottomNav />
 
+      <NotificationBanner
+        notice={store.notice}
+        onClose={() => store.setNotice(null)}
+      />
+      <SocialProofPopup
+        isAdminView={store.viewMode === "admin" || store.viewMode === "buyer"}
+      />
       <CartDrawer
         isOpen={store.cartOpen}
         cartItems={store.cart}
@@ -133,11 +168,14 @@ export default function MainLayout() {
         onRemoveItem={store.removeFromCart}
         onCheckoutCart={(bundleProd) => {
           if (!store.user) {
-            store.notify('Please Sign In or Create an Account to complete checkout.', 'warning');
+            store.notify(
+              "Please Sign In or Create an Account to complete checkout.",
+              "warning",
+            );
             return store.setAuthOpen(true);
           }
-          if (store.user.role === 'admin') {
-            return store.notify('Admin accounts cannot place orders.', 'error');
+          if (store.user.role === "admin") {
+            return store.notify("Admin accounts cannot place orders.", "error");
           }
           store.setCheckoutProduct(bundleProd);
         }}

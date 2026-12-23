@@ -5,10 +5,10 @@ import OrderTicketModal from './OrderTicketModal';
 import { useContactLinks } from '../../hooks/useContactLinks';
 import { useStore } from '../../context/StoreContext';
 
-// Report Issue টিকেট সিস্টেম ও মাল্টি-কারেন্সি সাপোর্টসহ Order History
+// ১-ক্লিক Re-Order, Report Issue টিকেট সিস্টেম ও মাল্টি-কারেন্সিসহ Order History
 export default function BuyerOrderList({ orders = [] }) {
   const { getWhatsAppUrl } = useContactLinks();
-  const { formatPrice } = useStore();
+  const { products, formatPrice, setCheckoutProduct } = useStore();
   const [filterTab, setFilterTab] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [openCredId, setOpenCredId] = useState(null);
@@ -27,13 +27,30 @@ export default function BuyerOrderList({ orders = [] }) {
 
   const visibleOrders = showAllOrders ? filteredOrders : filteredOrders.slice(0, 4);
 
+  // ১-ক্লিকে পুনরায় অর্ডার করার হ্যান্ডলার
+  const handleReOrder = (ord) => {
+    const matched = products.find(
+      (p) => (p._id || p.id) === ord.productId || ord.productTitle.toLowerCase().includes(p.title.toLowerCase())
+    );
+    setCheckoutProduct(
+      matched || {
+        id: ord.productId || 'reorder-' + Date.now(),
+        title: ord.productTitle,
+        price: Number(ord.amount) || 50,
+        category: 'Digital Solution',
+        warranty: '14-Day Refund Guarantee'
+      }
+    );
+  };
+
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-xs p-5">
       <div className="mb-3.5">
         <h3 className="text-base font-extrabold text-gray-900">Order History ({filteredOrders.length})</h3>
-        <p className="text-[11px] text-gray-400">Access delivered packages, open priority support tickets, or leave verified reviews</p>
+        <p className="text-[11px] text-gray-400">Access delivered packages, re-order in 1 click, or open priority support tickets</p>
       </div>
 
+      {/* সার্চ ও ফিল্টার ট্যাব */}
       <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2.5 pb-3.5 border-b border-gray-100">
         <input
           type="text"
@@ -47,10 +64,7 @@ export default function BuyerOrderList({ orders = [] }) {
           {['All', 'In Progress', 'Completed'].map((tab) => (
             <button
               key={tab}
-              onClick={() => {
-                setFilterTab(tab);
-                setShowAllOrders(false);
-              }}
+              onClick={() => { setFilterTab(tab); setShowAllOrders(false); }}
               className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
                 filterTab === tab ? 'bg-white text-indigo-600 shadow-2xs' : 'text-gray-500 hover:text-gray-800'
               }`}
@@ -102,6 +116,7 @@ export default function BuyerOrderList({ orders = [] }) {
                     </div>
                   </div>
 
+                  {/* অ্যাকশন বাটন সারি */}
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0 w-full md:w-auto justify-end">
                     <button
                       onClick={() => setOpenCredId(openCredId === ord.orderId ? null : ord.orderId)}
@@ -111,12 +126,21 @@ export default function BuyerOrderList({ orders = [] }) {
                     </button>
 
                     {isDelivered && (
-                      <button
-                        onClick={() => setReviewOrder(ord)}
-                        className="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors"
-                      >
-                        ★ Rate
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleReOrder(ord)}
+                          className="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors"
+                        >
+                          🔄 Re-Order
+                        </button>
+                        <button
+                          onClick={() => setReviewOrder(ord)}
+                          className="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors"
+                        >
+                          ★ Rate
+                        </button>
+                      </>
                     )}
 
                     <button
@@ -156,12 +180,7 @@ export default function BuyerOrderList({ orders = [] }) {
         </div>
       )}
 
-      <ReviewModal
-        order={reviewOrder}
-        buyerName={reviewOrder?.buyerEmail?.split('@')[0]}
-        onClose={() => setReviewOrder(null)}
-      />
-
+      <ReviewModal order={reviewOrder} buyerName={reviewOrder?.buyerEmail?.split('@')[0]} onClose={() => setReviewOrder(null)} />
       <OrderTicketModal order={ticketOrder} onClose={() => setTicketOrder(null)} />
     </div>
   );

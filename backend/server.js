@@ -24,6 +24,7 @@ app.set('trust proxy', 1);
 // Strict CORS ও Payload Size Limit (বড় JSON বট অ্যাটাক প্রতিরোধ)
 app.use(cors(corsOptions));
 app.use(express.json({ limit: '50kb' }));
+app.use(express.urlencoded({ extended: true, limit: '50kb' }));
 
 // সাইবার সিকিউরিটি শিল্ড (Helmet, Rate Limiter, NoSQL Sanitize, HPP)
 applySecurityShield(app);

@@ -1,11 +1,12 @@
-import React, { useState, useRef } from 'react';
-import CheckoutForm from './CheckoutForm';
-import OrderSuccessBox from './OrderSuccessBox';
-import { launchPaddleOverlay } from '../../utils/paddleCheckout';
-import { useStore } from '../../context/StoreContext';
-import { api } from '../../api';
+import React, { useState, useRef } from "react";
+import CheckoutForm from "./CheckoutForm";
+import OrderSuccessBox from "./OrderSuccessBox";
+import PriceLockBadge from "./PriceLockBadge";
+import { launchPaddleOverlay } from "../../utils/paddleCheckout";
+import { useStore } from "../../context/StoreContext";
+import { api } from "../../api";
 
-// Paddle, Crypto (TxID Verification) ও $100+ Referral Wallet Credit চেকআউট মোডাল
+// ১০ মিনিটের PriceLockBadge, Paddle, Crypto (TxID) ও Referral Wallet চেকআউট মোডাল
 export default function CheckoutModal({ product, onClose, onOrderCreated }) {
   const { user, loginUser, formatPrice, notify } = useStore();
   const [orderDetails, setOrderDetails] = useState(null);
@@ -15,27 +16,32 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
   if (!product) return null;
 
   const walletBalance = Number(user?.walletBalance || 0);
-  const canPayWithWallet = user && walletBalance >= 100 && walletBalance >= Number(product.price);
+  const canPayWithWallet =
+    user && walletBalance >= 100 && walletBalance >= Number(product.price);
 
   const saveOrderToDatabase = async (newOrder) => {
     if (orderSavedRef.current) return;
     orderSavedRef.current = true;
-
     try {
+      newOrder.integritySig = signOrderPayload(
+        newOrder.orderId,
+        newOrder.buyerEmail,
+        newOrder.amount,
+      );
       const saved = await api.createOrder(newOrder);
       const finalOrder = saved.orderId ? saved : newOrder;
       setOrderDetails(finalOrder);
-      if (onOrderCreated) onOrderCreated(finalOrder);
+      onOrderCreated && onOrderCreated(finalOrder);
     } catch {
       setOrderDetails(newOrder);
-      if (onOrderCreated) onOrderCreated(newOrder);
+      onOrderCreated && onOrderCreated(newOrder);
     }
   };
 
   const handleWalletCheckout = async () => {
     if (!canPayWithWallet) return;
     orderSavedRef.current = false;
-    const newOrderId = 'OGS-' + Math.floor(100000 + Math.random() * 900000);
+    const newOrderId = "OGS-" + Math.floor(100000 + Math.random() * 900000);
     const amountPaid = Number(product.price);
 
     const walletOrder = {
@@ -43,24 +49,27 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
       productId: product._id || product.id,
       productTitle: product.title,
       amount: amountPaid,
-      country: user.country || 'Global',
+      country: user.country || "Global",
       buyerEmail: user.email,
       contactHandle: user.contactHandle || user.email,
-      paymentMethod: 'wallet_credit',
-      paymentStatus: 'Paid (Wallet Credit)',
-      status: 'Paid — Ready to Deliver'
+      paymentMethod: "wallet_credit",
+      paymentStatus: "Paid (Wallet Credit)",
+      status: "Paid — Ready to Deliver",
     };
 
-    const updatedUser = { ...user, walletBalance: Number((walletBalance - amountPaid).toFixed(2)) };
-    localStorage.setItem('ogs_user', JSON.stringify(updatedUser));
+    const updatedUser = {
+      ...user,
+      walletBalance: Number((walletBalance - amountPaid).toFixed(2)),
+    };
+    localStorage.setItem("ogs_user", JSON.stringify(updatedUser));
     loginUser(updatedUser);
-    notify(`Paid ${formatPrice(amountPaid)} using Referral Wallet!`, 'success');
+    notify(`Paid ${formatPrice(amountPaid)} using Referral Wallet!`, "success");
     await saveOrderToDatabase(walletOrder);
   };
 
   const handleOrderComplete = async (formData) => {
     orderSavedRef.current = false;
-    const newOrderId = 'OGS-' + Math.floor(100000 + Math.random() * 900000);
+    const newOrderId = "OGS-" + Math.floor(100000 + Math.random() * 900000);
     const finalPrice = formData.discountedAmount || product.price;
 
     const baseOrder = {
@@ -68,16 +77,22 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
       productId: product._id || product.id,
       productTitle: product.title,
       amount: finalPrice,
-      couponCode: formData.couponCode || '',
+      couponCode: formData.couponCode || "",
       country: formData.country,
       buyerEmail: formData.buyerEmail,
       contactHandle: formData.contactHandle,
       paymentMethod: formData.paymentMethod,
-      paymentStatus: formData.paymentMethod === 'paddle' ? 'Paid' : 'Pending TxID Verification',
-      status: formData.paymentMethod === 'paddle' ? 'Paid — Ready to Deliver' : 'Verifying Crypto TxID'
+      paymentStatus:
+        formData.paymentMethod === "paddle"
+          ? "Paid"
+          : "Pending TxID Verification",
+      status:
+        formData.paymentMethod === "paddle"
+          ? "Paid — Ready to Deliver"
+          : "Verifying Crypto TxID",
     };
 
-    if (formData.paymentMethod === 'paddle') {
+    if (formData.paymentMethod === "paddle") {
       setProcessing(true);
       try {
         await launchPaddleOverlay({
@@ -88,11 +103,11 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
           onSuccess: async () => {
             setProcessing(false);
             await saveOrderToDatabase(baseOrder);
-          }
+          },
         });
       } catch (err) {
         setProcessing(false);
-        notify(err.message, 'error');
+        notify(err.message, "error");
       }
       return;
     }
@@ -112,19 +127,30 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
       <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-gray-200 overflow-hidden animate-fade-up">
         <div className="bg-darazBlue text-white px-6 py-4 flex justify-between items-center">
           <div>
-            <span className="text-[11px] text-orange-400 font-bold uppercase tracking-wider">Secure Global Checkout</span>
-            <h3 className="text-lg font-extrabold truncate max-w-xs sm:max-w-sm">{product.title}</h3>
+            <span className="text-[11px] text-orange-400 font-bold uppercase tracking-wider">
+              Secure Global Checkout
+            </span>
+            <h3 className="text-lg font-extrabold truncate max-w-xs sm:max-w-sm">
+              {product.title}
+            </h3>
           </div>
-          <button onClick={resetAndClose} className="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-full font-bold cursor-pointer">✕</button>
+          <button
+            onClick={resetAndClose}
+            className="bg-white/10 hover:bg-white/20 text-white w-8 h-8 rounded-full font-bold cursor-pointer"
+          >
+            ✕
+          </button>
         </div>
 
-        <div className="p-6 max-h-[82vh] overflow-y-auto">
+        <div className="p-5 max-h-[82vh] overflow-y-auto space-y-3">
           {orderDetails ? (
             <OrderSuccessBox order={orderDetails} onClose={resetAndClose} />
           ) : (
             <>
+              <PriceLockBadge />
+
               {canPayWithWallet && (
-                <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
+                <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
                   <div>
                     <span className="font-extrabold text-emerald-900 block">
                       🎁 Referral Wallet Unlocked ({formatPrice(walletBalance)})
@@ -144,11 +170,15 @@ export default function CheckoutModal({ product, onClose, onOrderCreated }) {
               )}
 
               {processing && (
-                <div className="mb-3 p-3 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-bold text-center">
+                <div className="p-3 bg-indigo-50 border border-indigo-200 text-indigo-700 rounded-lg text-xs font-bold text-center">
                   ⏳ Complete payment in the Paddle popup window...
                 </div>
               )}
-              <CheckoutForm price={product.price} onSubmitOrder={handleOrderComplete} />
+
+              <CheckoutForm
+                price={product.price}
+                onSubmitOrder={handleOrderComplete}
+              />
             </>
           )}
         </div>

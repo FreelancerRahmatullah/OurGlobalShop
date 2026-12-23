@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { api } from '../../api';
 import { useStore } from '../../context/StoreContext';
 
-// অর্ডার সংক্রান্ত রিপ্লেসমেন্ট, রিফান্ড বা টেকনিক্যাল সাপোর্ট টিকেট খোলার মডাল
 export default function OrderTicketModal({ order, onClose }) {
   const { user, notify } = useStore();
   const [issueType, setIssueType] = useState('Replacement Request (14-Day Warranty)');
@@ -16,16 +15,23 @@ export default function OrderTicketModal({ order, onClose }) {
     if (!details.trim()) return;
     setSending(true);
     try {
-      await api.submitCustomRequest({
+      const ticketSummary = `Order: ${order.orderId} (${order.productTitle}) | Issue: ${details.trim()}`;
+      const res = await api.submitCustomRequest({
         name: user?.name || order.buyerEmail,
         contact: order.buyerEmail,
-        platform: `Ticket [${order.orderId}] — ${issueType}`,
-        details: `Service: ${order.productTitle} | Issue: ${details.trim()}`
+        contactHandle: order.buyerEmail,
+        platform: `🎫 Ticket [${order.orderId}] — ${issueType}`,
+        details: ticketSummary,
+        message: ticketSummary
       });
-      notify(`Support ticket opened for ${order.orderId}! Our team will reply shortly.`, 'success');
-      onClose();
+      if (res?._id || res?.message) {
+        notify(`Priority ticket opened for ${order.orderId}!`, 'success');
+        onClose();
+      } else {
+        notify('Could not submit ticket. Please try again.', 'error');
+      }
     } catch {
-      notify('Failed to submit ticket. Please try again.', 'error');
+      notify('Server error. Please try again.', 'error');
     } finally {
       setSending(false);
     }

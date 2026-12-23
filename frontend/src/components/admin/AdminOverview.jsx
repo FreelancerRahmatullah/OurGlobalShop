@@ -1,7 +1,8 @@
 import React from 'react';
 import PaymentBreakdownCard from './PaymentBreakdownCard';
+import AdminSecurityMonitor from './AdminSecurityMonitor';
 
-// কম্প্যাক্ট ল্যাপটপ লেআউট, রেভিনিউ চার্ট ও পেমেন্ট গেটওয়ে অ্যানালিটিক্সসহ AdminOverview
+// Live Cyber Security Monitor, KPI স্ট্যাট কার্ড ও রেভিনিউ চার্টসহ AdminOverview
 export default function AdminOverview({ products = [], orders = [], onViewAllOrders }) {
   const totalRevenue = orders.reduce((sum, o) => sum + (Number(o.amount) || 0), 0);
   const avgOrder = orders.length > 0 ? totalRevenue / orders.length : 0;
@@ -22,7 +23,10 @@ export default function AdminOverview({ products = [], orders = [], onViewAllOrd
 
   return (
     <div className="space-y-4">
-      {/* ১. কম্প্যাক্ট ৪টি KPI স্ট্যাট কার্ড */}
+      {/* ১. লাইভ সাইবার সিকিউরিটি ও স্টোর হেলথ মনিটর */}
+      <AdminSecurityMonitor orders={orders} products={products} />
+
+      {/* ২. কম্প্যাক্ট ৪টি KPI স্ট্যাট কার্ড */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
           <div className="flex justify-between items-center text-[11px] text-gray-500 font-semibold">
@@ -61,10 +65,10 @@ export default function AdminOverview({ products = [], orders = [], onViewAllOrd
         </div>
       </div>
 
-      {/* ২. পেমেন্ট গেটওয়ে রেভিনিউ ব্রেকডাউন */}
+      {/* ৩. পেমেন্ট গেটওয়ে রেভিনিউ ব্রেকডাউন */}
       <PaymentBreakdownCard orders={orders} />
 
-      {/* ৩. রেভিনিউ চার্ট ও টপ সার্ভিস */}
+      {/* ৪. রেভিনিউ চার্ট ও টপ সার্ভিস */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col justify-between">
           <div className="mb-2">
@@ -109,7 +113,7 @@ export default function AdminOverview({ products = [], orders = [], onViewAllOrd
         </div>
       </div>
 
-      {/* ৪. Recent Orders টেবিল */}
+      {/* ৫. Recent Orders টেবিল */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
         <div className="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
           <h3 className="font-extrabold text-gray-900 text-sm">Recent Orders</h3>

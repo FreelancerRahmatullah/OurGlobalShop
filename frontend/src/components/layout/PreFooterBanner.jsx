@@ -3,7 +3,7 @@ import { api } from '../../api';
 import { useContactLinks } from '../../hooks/useContactLinks';
 import { useStore } from '../../context/StoreContext';
 
-// Paddle-কমপ্লায়েন্ট ও প্রফেশনাল নোটিফিকেশনসহ PreFooterBanner
+// আগে কুপন জেনারেট করা থাকলে স্পষ্ট মেসেজ ও কোড দেখানোর ব্যানার
 export default function PreFooterBanner() {
   const { getWhatsAppUrl, getTelegramUrl } = useContactLinks();
   const { notify } = useStore();
@@ -18,10 +18,14 @@ export default function PreFooterBanner() {
     setLoading(true);
     try {
       const data = await api.generateCoupon(email.trim());
-      setCouponResult(data);
-      setEmail('');
+      if (data?.code || data?.message) {
+        setCouponResult(data);
+        setEmail('');
+      } else {
+        notify('Could not generate coupon right now.', 'error');
+      }
     } catch {
-      notify('Failed to generate coupon. Please try again.', 'error');
+      notify('Server connection error. Please try again.', 'error');
     } finally {
       setLoading(false);
     }
@@ -57,7 +61,7 @@ export default function PreFooterBanner() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 shrink-0 w-40">
+          <div className="grid grid-cols-2 gap-2 shrink-0 w-full sm:w-44">
             <div className="bg-blue-600 text-white p-3 rounded-xl text-center">
               <div className="text-xs font-black">PAYPAL</div>
               <div className="text-[9px] opacity-80">Gateway Setup</div>
@@ -84,13 +88,23 @@ export default function PreFooterBanner() {
             Enter your email to generate a unique one-time 10% discount code for checkout.
           </p>
 
-          {couponResult?.code ? (
-            <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
+          {couponResult ? (
+            <div className={`p-3.5 rounded-xl border flex flex-col sm:flex-row justify-between items-center gap-3 text-xs ${
+              couponResult.isUsed
+                ? 'bg-amber-50 border-amber-200'
+                : 'bg-emerald-50 border-emerald-200'
+            }`}>
               <div>
-                <span className="text-emerald-700 font-bold block">{couponResult.message}</span>
-                <span className="font-mono font-black text-base text-indigo-700 tracking-wider">{couponResult.code}</span>
+                <span className={`font-bold block ${couponResult.isUsed ? 'text-amber-800' : 'text-emerald-700'}`}>
+                  {couponResult.message}
+                </span>
+                {couponResult.code && !couponResult.isUsed && (
+                  <span className="font-mono font-black text-base text-indigo-700 tracking-wider">
+                    {couponResult.code}
+                  </span>
+                )}
               </div>
-              {!couponResult.isUsed && (
+              {couponResult.code && !couponResult.isUsed && (
                 <button type="button" onClick={handleCopy} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer shrink-0">
                   {copied ? '✓ Copied' : 'Copy Code'}
                 </button>
@@ -100,7 +114,7 @@ export default function PreFooterBanner() {
             <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2.5">
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email address" className="flex-1 bg-gray-50 border border-gray-300 rounded-lg px-4 py-2.5 text-xs focus:outline-none focus:border-indigo-600" />
               <button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-6 py-2.5 rounded-lg cursor-pointer shrink-0">
-                {loading ? 'Generating...' : 'Get 10% Code ➔'}
+                {loading ? 'Checking...' : 'Get 10% Code ➔'}
               </button>
             </form>
           )}

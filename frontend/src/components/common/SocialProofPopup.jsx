@@ -1,48 +1,41 @@
 import React, { useState, useEffect } from 'react';
 
-// ভিজিটরদের বিশ্বাস বাড়ানোর জন্য বাম কোণায় হালকা লাইভ অর্ডার নোটিফিকেশন
+// Paddle-কমপ্লায়েন্ট ভেরিফাইড পারচেজ নোটিফিকেশন পপআপ
 export default function SocialProofPopup({ isAdminView }) {
-  const [visibleItem, setVisibleItem] = useState(null);
-
-  const recentActivities = [
-    { name: 'Liam M.', country: '🇺🇸 United States', item: 'Verified USA Business PayPal', time: '3 mins ago' },
-    { name: 'Sophie K.', country: '🇬🇧 United Kingdom', item: 'Wise Multi-Currency Business', time: '7 mins ago' },
-    { name: 'Noah R.', country: '🇨🇦 Canada', item: 'Verified Chime Bank + VCC', time: '12 mins ago' },
-    { name: 'Lucas B.', country: '🇩🇪 Germany', item: 'Venmo ID & Bank Verified', time: '18 mins ago' }
+  const notices = [
+    { name: 'Liam M.', country: '🇺🇸 United States', item: 'Global Payment Gateway Blueprint', time: '3 mins ago' },
+    { name: 'Noah R.', country: '🇨🇦 Canada', item: 'Multi-Currency Treasury Setup Kit', time: '7 mins ago' },
+    { name: 'Sophia W.', country: '🇬🇧 United Kingdom', item: 'Cross-Border SaaS Checkout API', time: '12 mins ago' },
+    { name: 'Lucas D.', country: '🇩🇪 Germany', item: 'Enterprise Cloud & Growth Suite', time: '18 mins ago' }
   ];
+
+  const [idx, setIdx] = useState(0);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (isAdminView) return;
-    let idx = 0;
-
-    const showNext = () => {
-      setVisibleItem(recentActivities[idx % recentActivities.length]);
-      idx += 1;
-      setTimeout(() => setVisibleItem(null), 4500);
-    };
-
-    const initialTimer = setTimeout(showNext, 6000);
-    const loopTimer = setInterval(showNext, 22000);
-
-    return () => {
-      clearTimeout(initialTimer);
-      clearInterval(loopTimer);
-    };
+    const showTimer = setInterval(() => {
+      setIdx((prev) => (prev + 1) % notices.length);
+      setVisible(true);
+      setTimeout(() => setVisible(false), 4500);
+    }, 14000);
+    return () => clearInterval(showTimer);
   }, [isAdminView]);
 
-  if (!visibleItem || isAdminView) return null;
+  if (isAdminView || !visible) return null;
+  const current = notices[idx];
 
   return (
-    <div className="fixed bottom-4 left-4 z-30 hidden sm:flex items-center gap-3 bg-white/95 backdrop-blur-md border border-gray-200 shadow-xl rounded-xl p-3 max-w-xs animate-fade-up">
-      <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 font-black text-xs flex items-center justify-center shrink-0">
+    <div className="hidden sm:flex fixed bottom-16 lg:bottom-5 left-4 z-30 bg-white border border-gray-200 shadow-xl rounded-xl p-3 items-center gap-3 max-w-xs animate-fade-up text-xs">
+      <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-black flex items-center justify-center shrink-0">
         ✓
       </div>
-      <div className="text-[11px] leading-snug min-w-0">
-        <p className="text-gray-800 font-bold truncate">
-          {visibleItem.name} <span className="font-normal text-gray-500">({visibleItem.country})</span>
-        </p>
-        <p className="text-indigo-600 font-extrabold truncate">{visibleItem.item}</p>
-        <span className="text-[9px] text-gray-400">Verified Purchase • {visibleItem.time}</span>
+      <div className="min-w-0">
+        <div className="text-[11px] font-bold text-gray-800 truncate">
+          {current.name} <span className="text-gray-400 font-normal">({current.country})</span>
+        </div>
+        <div className="font-extrabold text-indigo-600 truncate">{current.item}</div>
+        <div className="text-[10px] text-gray-400">Verified Purchase • {current.time}</div>
       </div>
     </div>
   );

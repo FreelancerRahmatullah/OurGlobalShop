@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../api';
 
-// ৩-কলাম সমান গ্রিড ও Paddle-কমপ্লায়েন্ট ভেরিফাইড কাস্টমার রিভিউ সেকশন
+// সফট প্রিমিয়াম TrustScore হেডার এবং ৩-কলাম রিভিউ সেকশন
 export default function BuyerReviews() {
   const defaultReviews = [
     {
@@ -41,7 +41,6 @@ export default function BuyerReviews() {
             rating: Number(r.rating) || 5
           }));
           const combined = [...liveFormatted, ...defaultReviews];
-          // ৩-কলাম গ্রিডে যেন কখনো ১টি বা ২টি কার্ড একা ঝুলে না থাকে (সবসময় ৩ বা ৬টি দেখাবে)
           setReviews(combined.length >= 6 ? combined.slice(0, 6) : combined.slice(0, 3));
         }
       })
@@ -49,40 +48,42 @@ export default function BuyerReviews() {
   }, []);
 
   return (
-    <section className="max-w-7xl mx-auto px-3 sm:px-4 my-10">
-      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 sm:p-8">
-        <div className="bg-darazBlue text-white rounded-xl p-4 sm:p-5 mb-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+    <section className="max-w-7xl mx-auto px-3 sm:px-4 my-8">
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-4 sm:p-7">
+        {/* চোখের আরামদায়ক সফট প্রিমিয়াম TrustScore ব্যানার */}
+        <div className="bg-gradient-to-r from-indigo-50/90 via-slate-50 to-emerald-50/70 border border-indigo-200/80 rounded-2xl p-4 sm:p-5 mb-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3.5">
           <div className="flex items-center gap-3">
-            <div className="bg-emerald-500 text-slate-950 font-black px-3 py-1.5 rounded-lg text-sm tracking-tight">
-              ★ 4.9 / 5.0
+            <div className="bg-emerald-600 text-white font-black px-3 py-2 rounded-xl text-center shrink-0 shadow-xs">
+              <span className="text-sm sm:text-base block leading-none">★ 4.9</span>
+              <span className="text-[10px] font-bold opacity-90">out of 5.0</span>
             </div>
             <div>
-              <div className="text-sm sm:text-base font-extrabold flex items-center gap-2">
+              <div className="font-extrabold text-sm sm:text-base text-darazBlue flex flex-wrap items-center gap-1.5">
                 <span>Excellent TrustScore</span>
-                <span className="text-emerald-400 text-xs font-bold">★★★★★</span>
+                <span className="text-amber-500 text-xs">★★★★★</span>
               </div>
-              <p className="text-[11px] text-gray-300">
-                Based on <strong>1,240+</strong> verified international orders on OurGlobalShop
+              <p className="text-[11px] text-gray-600 mt-0.5 leading-snug">
+                Based on <strong className="text-gray-900">1,240+</strong> verified international orders
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] font-bold">
-            <span className="bg-white/10 border border-white/15 px-3 py-1.5 rounded-lg">
-              ⚡ Avg. Delivery: <strong className="text-amber-300">5 Mins</strong>
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full lg:w-auto text-[11px] font-bold text-gray-700">
+            <span className="bg-white border border-gray-200 px-3 py-1.5 rounded-lg text-center whitespace-nowrap shadow-2xs">
+              ⚡ Delivery: <strong className="text-darazOrange">5 Mins</strong>
             </span>
-            <span className="bg-white/10 border border-white/15 px-3 py-1.5 rounded-lg">
-              🛡️ Satisfaction Rate: <strong className="text-emerald-400">99.6%</strong>
+            <span className="bg-white border border-gray-200 px-3 py-1.5 rounded-lg text-center whitespace-nowrap shadow-2xs">
+              🛡️ Satisfaction: <strong className="text-emerald-600">99.6%</strong>
             </span>
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-5 gap-2">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-5 gap-1">
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-darazOrange">
+            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-darazOrange">
               Verified Client Feedback
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-darazBlue mt-0.5">
+            <h2 className="text-lg sm:text-2xl font-black text-darazBlue mt-0.5">
               Trusted by Global Entrepreneurs
             </h2>
           </div>
@@ -91,11 +92,11 @@ export default function BuyerReviews() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {reviews.map((rev, idx) => (
             <div
               key={idx}
-              className="p-5 rounded-xl bg-gray-50/80 border border-gray-200/80 hover:border-darazOrange hover:bg-white transition-all flex flex-col justify-between"
+              className="p-4 sm:p-5 rounded-xl bg-gray-50/80 border border-gray-200/80 hover:border-darazOrange hover:bg-white transition-all flex flex-col justify-between"
             >
               <div>
                 <div className="flex justify-between items-center mb-2.5">

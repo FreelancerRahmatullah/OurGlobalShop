@@ -8,63 +8,60 @@
 
 @layer base {
   html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    min-height: 100vh;
-    background-color: #eff0f5;
-    color: #1f2937;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0; padding: 0; width: 100%; min-height: 100vh;
+    background-color: #eff0f5; color: #1f2937;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
-
-  #root {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-  }
+  #root { width: 100%; max-width: 100%; margin: 0; padding: 0; }
 }
 
-/* Smooth Fade-Up Entrance Animation */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* প্রিমিয়াম স্লিম স্ক্রলবার ও বাটন মাইক্রো-অ্যানিমেশন */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #f57224; }
+header > div { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+button, a { transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease; }
+button:active:not(:disabled) { transform: scale(0.97); }
 
-.animate-fade-up {
-  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Subtle Shine Sweep for Premium CTA Buttons */
-@keyframes shine {
-  100% {
-    left: 125%;
-  }
-}
-
-.btn-shine {
-  position: relative;
-  overflow: hidden;
-}
-
+/* বাটন শাইন ও স্মুথ পেজ ট্রানজিশন অ্যানিমেশন */
+.btn-shine { position: relative; overflow: hidden; }
 .btn-shine::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -75%;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 100%);
-  transform: skewX(-25deg);
+  content: ""; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: left 0.55s ease;
 }
+.btn-shine:hover::after { left: 130%; }
 
-.btn-shine:hover::after {
-  animation: shine 0.75s;
+@keyframes ogsFadeUp {
+  from { opacity: 0; transform: translateY(8px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
+.animate-fade-up, main > section, main > div { animation: ogsFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes ogsMarquee { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
+.animate-marquee { animation: ogsMarquee 150s linear infinite; }
+.animate-marquee:hover { animation-play-state: paused; }
+
+@keyframes holoPulse {
+  0%, 100% { box-shadow: 0 0 18px rgba(99, 102, 241, 0.14), 0 0 32px rgba(245, 114, 36, 0.08); }
+  50% { box-shadow: 0 0 26px rgba(16, 185, 129, 0.2), 0 0 42px rgba(99, 102, 241, 0.16); }
+}
+.group:hover { animation: holoPulse 3s infinite ease-in-out; }
+
+/* Midnight Dark Mode (সব কার্ড, গ্রেডিয়েন্ট ও ব্যাজ ১০০% ক্লিয়ার) */
+html.ogs-dark body, html.ogs-dark header { background-color: #090d16 !important; color: #f1f5f9 !important; }
+html.ogs-dark [class*="bg-white"], html.ogs-dark [class*="from-white"], html.ogs-dark [class*="from-indigo-50"], html.ogs-dark [class*="from-slate-50"] {
+  background-image: none !important; background-color: #111827 !important; color: #f8fafc !important; border-color: #1f2937 !important;
+}
+html.ogs-dark [class*="bg-gray-50"], html.ogs-dark [class*="bg-gray-100"], html.ogs-dark [class*="bg-slate-50"] {
+  background-color: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important;
+}
+html.ogs-dark [class*="bg-emerald-50"] { background-color: rgba(16, 185, 129, 0.16) !important; color: #6ee7b7 !important; border-color: rgba(16, 185, 129, 0.35) !important; }
+html.ogs-dark [class*="bg-indigo-50"] { background-color: rgba(99, 102, 241, 0.18) !important; color: #a5b4fc !important; border-color: rgba(99, 102, 241, 0.35) !important; }
+html.ogs-dark [class*="bg-amber-50"], html.ogs-dark [class*="bg-orange-50"] { background-color: rgba(245, 158, 11, 0.16) !important; color: #fcd34d !important; border-color: rgba(245, 158, 11, 0.35) !important; }
+html.ogs-dark [class*="bg-rose-50"], html.ogs-dark [class*="bg-red-50"] { background-color: rgba(244, 63, 94, 0.16) !important; color: #fda4af !important; border-color: rgba(244, 63, 94, 0.35) !important; }
+html.ogs-dark .text-gray-900, html.ogs-dark .text-gray-800, html.ogs-dark .text-gray-700, html.ogs-dark .text-darazBlue { color: #f8fafc !important; }
+html.ogs-dark .text-gray-600, html.ogs-dark .text-gray-500, html.ogs-dark .text-gray-400 { color: #94a3b8 !important; }
+html.ogs-dark input, html.ogs-dark textarea, html.ogs-dark select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }

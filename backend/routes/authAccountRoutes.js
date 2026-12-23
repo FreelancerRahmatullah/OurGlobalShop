@@ -164,5 +164,33 @@ router.post("/forgot-password/reset", async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+// অন্য সব অজানা ডিভাইস থেকে লগআউট করার সিকিউরিটি রাউট
+router.post("/logout-all-devices", protect, async (req, res) => {
+  try {
+    if (req.user.id === "admin-root") {
+      return res.json({
+        message: "All other sessions invalidated!",
+        token: generateToken("admin-root", req.user.email, "admin", 1),
+      });
+    }
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { $inc: { tokenVersion: 1 } },
+      { new: true },
+    );
+    const newToken = generateToken(
+      user._id,
+      user.email,
+      user.role,
+      user.tokenVersion,
+    );
+    res.json({
+      message: "All unknown devices have been signed out!",
+      token: newToken,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 export default router;

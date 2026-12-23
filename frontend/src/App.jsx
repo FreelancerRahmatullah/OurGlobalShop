@@ -4,13 +4,16 @@ import MainLayout from './components/layout/MainLayout';
 import CookieBanner from './components/common/CookieBanner';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import BackToTop from './components/common/BackToTop';
+import ReadingProgressBar from './components/common/ReadingProgressBar';
+import CommandPalette from './components/common/CommandPalette';
 
-// ErrorBoundary, BackToTop ও CookieBanner সহ ক্লিন App.jsx
 export default function App() {
   return (
     <ErrorBoundary>
       <StoreProvider>
+        <ReadingProgressBar />
         <MainLayout />
+        <CommandPalette />
         <BackToTop />
         <CookieBanner />
       </StoreProvider>

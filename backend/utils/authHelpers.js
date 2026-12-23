@@ -1,8 +1,10 @@
 import jwt from "jsonwebtoken";
 import nodemailer from "nodemailer";
 
-export const generateToken = (id, email, role) =>
-  jwt.sign({ id, email, role }, process.env.JWT_SECRET, { expiresIn: "7d" });
+export const generateToken = (id, email, role, tokenVersion = 0) =>
+  jwt.sign({ id, email, role, tokenVersion }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
 
 export const getMailTransporter = () => {
   const mailHost = ["smtp", "gmail", "com"].join(".");
@@ -30,7 +32,8 @@ export const formatUserResponse = (user) => ({
   preferredPayment: user.preferredPayment || "Global Cards, Apple Pay & PayPal",
   cryptoWallet: user.cryptoWallet || "",
   hasPassword: user.hasPassword !== false,
-  referralCode: user.referralCode || `OGS-${String(user._id).slice(-6).toUpperCase()}`,
+  referralCode:
+    user.referralCode || `OGS-${String(user._id).slice(-6).toUpperCase()}`,
   walletBalance: Number(user.walletBalance || 0),
   referralCount: Number(user.referralCount || 0),
 });

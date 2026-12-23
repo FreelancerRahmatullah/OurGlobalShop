@@ -1,298 +1,97 @@
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
-// লোকাল স্টোরেজ থেকে JWT টোকেন হেডার নেওয়ার হেল্পার
-const getAuthHeaders = () => {
+// ব্রাউজার ইউনিক ফিঙ্গারপ্রিন্ট জেনারেটর
+const getDeviceFp = () => {
+  let fp = localStorage.getItem("ogs_dfp");
+  if (!fp) {
+    fp = btoa(`${navigator.userAgent.slice(0, 30)}|${screen.width}x${screen.height}|${Intl.DateTimeFormat().resolvedOptions().timeZone}`).slice(0, 32);
+    localStorage.setItem("ogs_dfp", fp);
+  }
+  return fp;
+};
+
+// সিকিউরিটি হেডার ও Fiverr Demo Sandbox সুরক্ষাসহ API হেল্পার
+const req = async (path, method = "GET", body = null, auth = false) => {
   const token = localStorage.getItem("ogs_token");
-  return token
-    ? { "Content-Type": "application/json", Authorization: `Bearer ${token}` }
-    : { "Content-Type": "application/json" };
+
+  // ডেমো মোডে থাকলে কোনো Add/Update/Delete ডাটাবেজে যাবে না (স্ক্রিনে লাইভ কাজ দেখাবে, রিফ্রেশ দিলে সব আগের মতো হবে)
+  if (token === "demo-preview-token" && method !== "GET" && !path.includes("/auth/")) {
+    return {
+      ...(body || {}),
+      _id: "demo-" + Date.now(),
+      id: "demo-" + Date.now(),
+      orderId: body?.orderId || "OGS-DEMO" + Math.floor(100 + Math.random() * 899),
+      status: path.includes("/deliver/") ? "Delivered" : body?.status || "Success",
+      message: "Demo Sandbox: Action simulated successfully (Database protected)!"
+    };
+  }
+
+  const headers = {
+    "Content-Type": "application/json",
+    "x-device-fp": getDeviceFp(),
+    "x-req-ts": String(Date.now()),
+    ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+  const res = await fetch(`${API_URL}${path}`, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
+  return res.json();
 };
 
 export const api = {
   // ১. প্রোডাক্ট API
-  getProducts: async () => {
-    const res = await fetch(`${API_URL}/products`);
-    return res.json();
-  },
-  addProduct: async (productData) => {
-    const res = await fetch(`${API_URL}/products`, {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(productData),
-    });
-    return res.json();
-  },
-  updateProduct: async (id, productData) => {
-    const res = await fetch(`${API_URL}/products/${id}`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(productData),
-    });
-    return res.json();
-  },
-  deleteProduct: async (id) => {
-    const res = await fetch(`${API_URL}/products/${id}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
+  getProducts: () => req("/products"),
+  addProduct: (data) => req("/products", "POST", data, true),
+  updateProduct: (id, data) => req(`/products/${id}`, "PUT", data, true),
+  deleteProduct: (id) => req(`/products/${id}`, "DELETE", null, true),
 
-  // ২. Auth (Google Login, Email Login, OTP Sign-Up & Forgot Password)
+  // ২. Auth ও সিকিউরিটি API
   googleLogin: async (credential, referralCode = "") => {
     let geoInfo = {};
     try {
-      const geoUrl = ["https://ipapi", "co/json/"].join(".");
-      const geoRes = await fetch(geoUrl);
-      if (geoRes.ok) {
-        const g = await geoRes.json();
-        geoInfo = {
-          country: g.country_name || "United States",
-          address: [g.city, g.region].filter(Boolean).join(", "),
-          zipCode: g.postal || "",
-        };
-      }
+      const g = await (await fetch("https://ipwho.is")).json();
+      if (g?.success !== false) geoInfo = { country: g.country || "United States", address: [g.city, g.region].filter(Boolean).join(", "), zipCode: g.postal || "" };
     } catch {}
-
-    const res = await fetch(`${API_URL}/auth/google`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credential, referralCode, geoInfo }),
-    });
-    return res.json();
+    return req("/auth/google", "POST", { credential, referralCode, geoInfo });
   },
-
-  login: async (payload) => {
-    const res = await fetch(`${API_URL}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  sendOtp: async (email) => {
-    const res = await fetch(`${API_URL}/auth/send-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    return res.json();
-  },
-  register: async (payload) => {
-    const res = await fetch(`${API_URL}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  sendForgotOtp: async (email) => {
-    const res = await fetch(`${API_URL}/auth/forgot-password/send-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    return res.json();
-  },
-  resetForgottenPassword: async (payload) => {
-    const res = await fetch(`${API_URL}/auth/forgot-password/reset`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  updateProfile: async (payload) => {
-    const res = await fetch(`${API_URL}/auth/profile`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  changePassword: async (payload) => {
-    const res = await fetch(`${API_URL}/auth/change-password`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
+  login: (payload) => req("/auth/login", "POST", payload),
+  sendOtp: (email) => req("/auth/send-otp", "POST", { email }),
+  register: (payload) => req("/auth/register", "POST", payload),
+  sendForgotOtp: (email) => req("/auth/forgot-password/send-otp", "POST", { email }),
+  resetForgottenPassword: (payload) => req("/auth/forgot-password/reset", "POST", payload),
+  updateProfile: (payload) => req("/auth/profile", "PUT", payload, true),
+  changePassword: (payload) => req("/auth/change-password", "PUT", payload, true),
 
   // ৩. অর্ডার ও গেস্ট ট্র্যাকিং API
-  createOrder: async (orderData) => {
-    const res = await fetch(`${API_URL}/orders`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(orderData),
-    });
-    return res.json();
-  },
-  trackOrder: async (orderId, email) => {
-    const res = await fetch(`${API_URL}/orders/track`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderId, email }),
-    });
-    return res.json();
-  },
-  getBuyerOrders: async (email) => {
-    const res = await fetch(`${API_URL}/orders/my/${email}`, {
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  getAdminOrders: async () => {
-    const res = await fetch(`${API_URL}/orders/admin/all`, {
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  deliverOrder: async (orderId, credentials) => {
-    const res = await fetch(`${API_URL}/orders/admin/deliver/${orderId}`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify({ credentials }),
-    });
-    return res.json();
-  },
-  deleteOrder: async (orderId) => {
-    const res = await fetch(`${API_URL}/orders/${orderId}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
+  createOrder: (data) => req("/orders", "POST", data),
+  trackOrder: (orderId, email) => req("/orders/track", "POST", { orderId, email }),
+  getBuyerOrders: (email) => req(`/orders/my/${email}`, "GET", null, true),
+  getAdminOrders: () => req("/orders/admin/all", "GET", null, true),
+  deliverOrder: (orderId, credentials) => req(`/orders/admin/deliver/${orderId}`, "PUT", { credentials }, true),
+  deleteOrder: (orderId) => req(`/orders/${orderId}`, "DELETE", null, true),
 
   // ৪. লাইভ চ্যাট API
-  sendChat: async (payload) => {
-    const res = await fetch(`${API_URL}/chat/send`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  getChatSession: async (sessionId) => {
-    const res = await fetch(`${API_URL}/chat/${sessionId}`);
-    return res.json();
-  },
-  getAllChats: async () => {
-    const res = await fetch(`${API_URL}/chat/admin/all`, {
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  replyChat: async (sessionId, text) => {
-    const res = await fetch(`${API_URL}/chat/admin/reply/${sessionId}`, {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify({ text }),
-    });
-    return res.json();
-  },
-  resolveChat: async (sessionId) => {
-    const res = await fetch(`${API_URL}/chat/admin/resolve/${sessionId}`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
+  sendChat: (payload) => req("/chat/send", "POST", payload),
+  getChatSession: (id) => req(`/chat/${id}`),
+  getAllChats: () => req("/chat/admin/all", "GET", null, true),
+  replyChat: (id, text) => req(`/chat/admin/reply/${id}`, "POST", { text }, true),
+  resolveChat: (id) => req(`/chat/admin/resolve/${id}`, "PUT", null, true),
 
-  // ৫. কুপন, রিভিউ, কাস্টমার ও স্টোর সেটিংস API
-  generateCoupon: async (email) => {
-    const res = await fetch(`${API_URL}/coupons/generate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    return res.json();
-  },
-  validateCoupon: async (code, buyerEmail) => {
-    const res = await fetch(`${API_URL}/coupons/validate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code, buyerEmail }),
-    });
-    return res.json();
-  },
-  getAdminCoupons: async () => {
-    const res = await fetch(`${API_URL}/coupons/admin/all`, {
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  createAdminCoupon: async (payload) => {
-    const res = await fetch(`${API_URL}/coupons/admin/create`, {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  deleteAdminCoupon: async (id) => {
-    const res = await fetch(`${API_URL}/coupons/admin/${id}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  getReviews: async () => {
-    const res = await fetch(`${API_URL}/reviews`);
-    return res.json();
-  },
-  submitReview: async (payload) => {
-    const res = await fetch(`${API_URL}/reviews`, {
-      method: "POST",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  getStoreSettings: async () => {
-    const res = await fetch(`${API_URL}/settings`);
-    return res.json();
-  },
-  updateStoreSettings: async (payload) => {
-    const res = await fetch(`${API_URL}/settings`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  getAllCustomers: async () => {
-    const res = await fetch(`${API_URL}/auth/customers`, {
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  submitCustomRequest: async (payload) => {
-    const res = await fetch(`${API_URL}/custom-requests`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  },
-  getAdminCustomRequests: async () => {
-    const res = await fetch(`${API_URL}/custom-requests/admin/all`, {
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  markCustomRequestContacted: async (id) => {
-    const res = await fetch(`${API_URL}/custom-requests/admin/${id}`, {
-      method: "PUT",
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
-  deleteCustomRequest: async (id) => {
-    const res = await fetch(`${API_URL}/custom-requests/admin/${id}`, {
-      method: "DELETE",
-      headers: getAuthHeaders(),
-    });
-    return res.json();
-  },
+  // ৫. কুপন ও রিভিউ API
+  generateCoupon: (email) => req("/coupons/generate", "POST", { email }),
+  validateCoupon: (code, buyerEmail) => req("/coupons/validate", "POST", { code, buyerEmail }),
+  getAdminCoupons: () => req("/coupons/admin/all", "GET", null, true),
+  createAdminCoupon: (payload) => req("/coupons/admin/create", "POST", payload, true),
+  deleteAdminCoupon: (id) => req(`/coupons/admin/${id}`, "DELETE", null, true),
+  getReviews: () => req("/reviews"),
+  submitReview: (payload) => req("/reviews", "POST", payload, true),
+
+  // ৬. স্টোর সেটিংস, কাস্টমার রিমুভ ও সাপোর্ট টিকেট API
+  getStoreSettings: () => req("/settings"),
+  updateStoreSettings: (payload) => req("/settings", "PUT", payload, true),
+  getAllCustomers: () => req("/auth/customers", "GET", null, true),
+  getAdminCustomers: () => req("/admin/customers", "GET", null, true),
+  deleteCustomer: (id) => req(`/admin/customers/${id}`, "DELETE", null, true),
+  submitCustomRequest: (payload) => req("/custom-requests", "POST", payload),
+  getAdminCustomRequests: () => req("/custom-requests/admin/all", "GET", null, true),
+  markCustomRequestContacted: (id) => req(`/custom-requests/admin/${id}`, "PUT", null, true),
+  deleteCustomRequest: (id) => req(`/custom-requests/admin/${id}`, "DELETE", null, true),
 };

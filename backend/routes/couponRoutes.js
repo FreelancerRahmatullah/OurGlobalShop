@@ -1,87 +1,62 @@
 import express from 'express';
 import Coupon from '../models/Coupon.js';
 import { protect, adminOnly } from '../middleware/authMiddleware.js';
+import { isDisposableEmail } from '../utils/blockTempEmail.js';
 
 const router = express.Router();
 
-// ১. বায়ারের নিজস্ব ইমেইলের জন্য ১০% ইউনিক কুপন তৈরি (শুধু ওই ইমেইলেই কাজ করবে)
+// POST /api/coupons/generate — ডিসপোজেবল ইমেইল ব্লক ও ওয়েলকাম কুপন জেনারেট
 router.post('/generate', async (req, res) => {
   try {
-    const email = req.body.email?.trim().toLowerCase();
-    if (!email) return res.status(400).json({ message: 'Valid email is required' });
+    const email = (req.body.email || req.body.buyerEmail || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) return res.status(400).json({ message: 'Valid email required.' });
+    if (isDisposableEmail(email)) return res.status(400).json({ message: 'Temporary emails are not allowed.' });
 
-    const existing = await Coupon.findOne({ email, isAdminOffer: false });
+    const existing = await Coupon.findOne({ $or: [{ email }, { assignedEmail: email }, { ownerEmail: email }, { buyerEmail: email }] });
     if (existing) {
+      const used = existing.isUsed || existing.usedCount >= (existing.maxUses || 1);
       return res.json({
+        alreadyExists: true,
+        isUsed: used,
         code: existing.code,
-        isUsed: existing.isUsed,
-        message: existing.isUsed
-          ? 'You have already used your first-order promo code.'
-          : 'This 10% code is locked exclusively to your email!'
+        message: used ? 'You already generated and used your 10% welcome coupon.' : 'You already generated a coupon! Use your active code:'
       });
     }
 
-    const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const created = await Coupon.create({
-      email,
-      code: `OGS-${randomPart}`,
-      discountPercent: 10,
-      isAdminOffer: false
-    });
-
-    res.status(201).json({
-      code: created.code,
-      isUsed: false,
-      message: 'Exclusive 10% OFF code generated (Valid only for your email)!'
-    });
+    const code = 'OGS-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    await Coupon.create({ code, email, assignedEmail: email, discountPercent: 10, maxUses: 1, usedCount: 0, isUsed: false });
+    res.status(201).json({ code, isUsed: false, message: '🎉 Success! Your one-time 10% OFF code:' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// ২. চেকআউটে কুপন যাচাই (অন্যের ইমেইল-লকড কুপন ব্যবহার করতে দেবে না)
+// POST /api/coupons/validate — চেকআউটে কুপন যাচাই
 router.post('/validate', async (req, res) => {
   try {
-    const code = req.body.code?.trim().toUpperCase();
-    const buyerEmail = req.body.buyerEmail?.trim().toLowerCase();
-    const coupon = await Coupon.findOne({ code });
+    const code = (req.body.code || req.body.couponCode || '').trim().toUpperCase();
+    const email = (req.body.email || req.body.buyerEmail || req.body.userEmail || '').trim().toLowerCase();
+    const coupon = await Coupon.findOne({ code }).lean();
 
-    if (!coupon) return res.status(404).json({ message: 'Invalid coupon code!' });
-    if (coupon.isUsed || coupon.usedCount >= coupon.maxUses) {
-      return res.status(400).json({ message: 'This coupon has already been used or expired.' });
-    }
+    if (!coupon) return res.json({ valid: false, message: 'Invalid promo code.' });
+    if (coupon.isUsed || coupon.usedCount >= (coupon.maxUses || 1)) return res.json({ valid: false, message: 'Promo code already used.' });
 
-    // যদি এটি ইমেইল-লকড কুপন হয়, তবে ক্রেতার ইমেইল মিলতে হবে
-    if (!coupon.isAdminOffer && coupon.email && coupon.email !== buyerEmail) {
-      return res.status(403).json({
-        message: 'Security Alert: This coupon belongs to another email address!'
-      });
-    }
+    const lockedEmail = (coupon.email || coupon.assignedEmail || coupon.ownerEmail || coupon.buyerEmail || '').trim().toLowerCase();
+    if (lockedEmail && email && lockedEmail !== email) return res.json({ valid: false, message: 'This code is locked to a different email.' });
 
-    res.json({ valid: true, discountPercent: coupon.discountPercent, code: coupon.code });
+    res.json({ valid: true, code: coupon.code, discountPercent: coupon.discountPercent || 10 });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 });
 
-// ৩. অ্যাডমিন প্যানেল থেকে সব কুপন দেখা, নতুন অফার কুপন তৈরি ও ডিলিট করা
-router.get('/admin/all', protect, adminOnly, async (req, res) => {
-  const list = await Coupon.find().sort({ createdAt: -1 });
-  res.json(list);
-});
-
+// Admin Coupon Routes
+router.get('/admin/all', protect, adminOnly, async (_req, res) => res.json(await Coupon.find().sort({ createdAt: -1 })));
 router.post('/admin/create', protect, adminOnly, async (req, res) => {
   try {
-    const code = req.body.code?.trim().toUpperCase();
-    const discountPercent = Number(req.body.discountPercent) || 15;
-    const maxUses = Number(req.body.maxUses) || 50;
-    const created = await Coupon.create({ code, discountPercent, maxUses, isAdminOffer: true });
-    res.status(201).json(created);
-  } catch (err) {
-    res.status(400).json({ message: 'Coupon code already exists or invalid data' });
-  }
+    res.status(201).json(await Coupon.create({ code: req.body.code?.trim().toUpperCase(), discountPercent: Number(req.body.discountPercent) || 10, maxUses: Number(req.body.maxUses) || 1 }));
+  } catch (err) { res.status(400).json({ message: err.message }); }
 });
-
 router.delete('/admin/:id', protect, adminOnly, async (req, res) => {
   await Coupon.findByIdAndDelete(req.params.id);
   res.json({ message: 'Coupon deleted' });

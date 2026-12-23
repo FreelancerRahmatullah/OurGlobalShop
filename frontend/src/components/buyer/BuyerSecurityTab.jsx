@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import PasswordStrengthBox from '../auth/PasswordStrengthBox';
+import LoginActivityCard from './LoginActivityCard';
 import { api } from '../../api';
+import BuyerDangerZone from './BuyerDangerZone';
+import BiometricLockCard from './BiometricLockCard';
+import AccountProtectionMeter from './AccountProtectionMeter';
 
-// Google দিয়ে খোলা অ্যাকাউন্টে নতুন পাসওয়ার্ড সেট করা এবং সাধারণ অ্যাকাউন্টের পাসওয়ার্ড পরিবর্তনের ট্যাব
+// পাসওয়ার্ড পরিবর্তন কার্ড ও নিচে আলাদা Active Session & Device Security কার্ড
 export default function BuyerSecurityTab({ user, onUserUpdated }) {
   const isGoogleNoPass = user?.hasPassword === false;
   const [currentPassword, setCurrentPassword] = useState('');
@@ -31,7 +35,6 @@ export default function BuyerSecurityTab({ user, onUserUpdated }) {
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
-        // লোকাল স্টোরেজে hasPassword আপডেট করা হচ্ছে
         const updated = { ...user, hasPassword: true };
         localStorage.setItem('ogs_user', JSON.stringify(updated));
         onUserUpdated && onUserUpdated(updated);
@@ -46,59 +49,68 @@ export default function BuyerSecurityTab({ user, onUserUpdated }) {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-xs p-6 text-xs space-y-5">
-      <div className="border-b pb-3">
-        <h3 className="text-base font-extrabold text-gray-900">
-          {isGoogleNoPass ? 'Set Your Account Password' : 'Settings & Security'}
-        </h3>
-        <p className="text-gray-400 text-[11px]">
-          {isGoogleNoPass
-            ? 'You signed in with Google. Set a password below so you can also log in with Email & Password.'
-            : 'Manage your password and keep your account protected'}
-        </p>
-      </div>
-
-      {statusMsg.text && (
-        <div className={`p-3 rounded-lg font-bold border ${statusMsg.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-600'}`}>
-          {statusMsg.text}
+    <div className="space-y-4 text-xs">
+      <AccountProtectionMeter user={user} />
+      {/* ১. পাসওয়ার্ড পরিবর্তন কার্ড */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-xs p-5 space-y-4">
+        <div className="border-b pb-2.5">
+          <h3 className="text-sm font-extrabold text-gray-900">
+            {isGoogleNoPass ? 'Set Your Account Password' : 'Password & Account Security'}
+          </h3>
+          <p className="text-gray-400 text-[11px]">
+            {isGoogleNoPass
+              ? 'You signed in with Google. Set a password below so you can also log in with Email & Password.'
+              : 'Manage your password and keep your account protected'}
+          </p>
         </div>
-      )}
 
-      <form onSubmit={handlePasswordChange} className="space-y-4 max-w-md">
-        {!isGoogleNoPass && (
-          <div>
-            <label className="block font-bold text-gray-700 mb-1">Current Password *</label>
-            <input type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="••••••••" className="w-full border border-gray-300 rounded-lg px-3 py-2.5" />
+        {statusMsg.text && (
+          <div className={`p-2.5 rounded-lg font-bold border ${statusMsg.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-red-50 border-red-200 text-red-600'}`}>
+            {statusMsg.text}
           </div>
         )}
 
-        <div>
-          <label className="block font-bold text-gray-700 mb-1">New Strong Password *</label>
-          <div className="relative">
-            <input
-              type={showPass ? 'text' : 'password'}
-              required
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Min 8 chars, 1 Uppercase, 1 Number"
-              className="w-full border border-gray-300 rounded-lg pl-3 pr-10 py-2.5"
-            />
-            <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-2.5 text-gray-500 cursor-pointer">
-              {showPass ? '🙈' : '👁️'}
-            </button>
+        <form onSubmit={handlePasswordChange} className="space-y-3.5 max-w-md">
+          {!isGoogleNoPass && (
+            <div>
+              <label className="block font-bold text-gray-700 mb-1">Current Password *</label>
+              <input type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="••••••••" className="w-full border border-gray-300 rounded-lg px-3 py-2" />
+            </div>
+          )}
+
+          <div>
+            <label className="block font-bold text-gray-700 mb-1">New Strong Password *</label>
+            <div className="relative">
+              <input
+                type={showPass ? 'text' : 'password'}
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Min 8 chars, 1 Uppercase, 1 Number"
+                className="w-full border border-gray-300 rounded-lg pl-3 pr-10 py-2"
+              />
+              <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-2 text-gray-500 cursor-pointer">
+                {showPass ? '🙈' : '👁️'}
+              </button>
+            </div>
+            <PasswordStrengthBox password={newPassword} />
           </div>
-          <PasswordStrengthBox password={newPassword} />
-        </div>
 
-        <div>
-          <label className="block font-bold text-gray-700 mb-1">Confirm New Password *</label>
-          <input type={showPass ? 'text' : 'password'} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" className="w-full border border-gray-300 rounded-lg px-3 py-2.5" />
-        </div>
+          <div>
+            <label className="block font-bold text-gray-700 mb-1">Confirm New Password *</label>
+            <input type={showPass ? 'text' : 'password'} required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" className="w-full border border-gray-300 rounded-lg px-3 py-2" />
+          </div>
 
-        <button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-lg cursor-pointer">
-          {loading ? 'Saving...' : isGoogleNoPass ? 'Set Account Password ✓' : 'Update Password'}
-        </button>
-      </form>
+          <button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-lg cursor-pointer">
+            {loading ? 'Saving...' : isGoogleNoPass ? 'Set Account Password ✓' : 'Update Password'}
+          </button>
+        </form>
+      </div>
+
+      {/* ২. নিচে আলাদা কার্ডে Active Session & Device Security */}
+      <BiometricLockCard user={user} />
+      <LoginActivityCard user={user} />
+      <BuyerDangerZone user={user} />
     </div>
   );
 }
